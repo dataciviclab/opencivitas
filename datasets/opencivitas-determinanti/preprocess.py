@@ -31,7 +31,9 @@ PORTAL = {
     2018: "2018_FC50TOT_1/cfb46730-cbc5-8529-cb1e-18eb85f7a267",
     2019: "2019_FC60TOT_2/03d21b26-01b5-b027-9118-5d9cca642fad",
     2021: "2021_FC70TOT_1/231c6dba-1a2e-954e-1723-d9a5a11d304f",
-    2022: "2022_FC80TOT_2/7e9b2068-2de1-5ee2-ef53-34d8166e3800",
+    # 2022: versione corretta (XML valido, 2 comuni in piu'). Il vecchio
+    # 2022_FC80TOT_2 e' ancora online ed e' ancora malformato: non usarlo.
+    2022: "2022_FC80_TOT_2022_02_1_IT.rdf/4959482e-76e6-8a1e-6ef3-d56a2759905e",
     2023: "2023_FC90_TOT_1_IT.rdf/a1a8327c-6493-e0b7-d5ac-9284751e81c7",
 }
 
@@ -181,9 +183,8 @@ def download_rdf(url, tmp_dir):
 def _iter_rig_attrs(rdf_path):
     """Estrae gli attributi di ogni <vi:rig> come {nome_locale: valore}.
 
-    Usa ElementTree; se il file è XML malformato (es. il RDF 2022 del portale
-    ha header rotto e path locali Sogei) ricade su una scansione tollerante:
-    gli elementi <vi:rig ... /> sono self-contained e integri.
+    Usa ElementTree; se il file è XML malformato ricade su una scansione
+    tollerante: gli elementi <vi:rig ... /> sono self-contained e integri.
     """
     try:
         tree = ET.parse(rdf_path)

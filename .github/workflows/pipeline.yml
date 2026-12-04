@@ -3,11 +3,12 @@ name: pipeline
 on:
   pull_request:
     types: [closed]
+    # Solo input di dati: un merge che tocca Makefile/workflow non ha un
+    # dataset da rieseguire (il detect usa gli stessi path) e la validazione
+    # di quei file resta su check.yml.
     paths:
       - "datasets/**"
       - "support/**"
-      - "Makefile"
-      - ".github/workflows/pipeline.yml"
   schedule:
     - cron: "0 6 5 * *"
   workflow_dispatch:

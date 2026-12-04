@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "opencivitas",
   "source_repo": "dataciviclab/opencivitas",
-  "updated_at": "2026-11-25",
+  "updated_at": "2026-12-04",
   "gcs": {
     "clean": "year",
     "prefix": "opencivitas/"
@@ -30,7 +30,7 @@
         "2018": 6636,
         "2019": 6597,
         "2021": 6595,
-        "2022": 6585,
+        "2022": 6587,
         "2023": 6587
       },
       "columns": [
@@ -220,7 +220,7 @@
         "opencivitas_determinanti__mart_determinanti"
       ],
       "last_run": {
-        "at": "2026-11-25T11:56:09.233793+00:00",
+        "at": "2026-12-04T19:29:33.799136+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -456,7 +456,7 @@
         "opencivitas_fsc_enti_rso__mart_enti"
       ],
       "last_run": {
-        "at": "2026-11-25T11:53:41.985709+00:00",
+        "at": "2026-12-04T19:27:51.728398+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }

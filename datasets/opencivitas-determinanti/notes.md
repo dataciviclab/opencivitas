@@ -60,17 +60,56 @@ mart_determinanti.sql
 | 2019 | 6.597 | 97 | |
 | 2020 | — | — | Non disponibile (salto) |
 | 2021 | 6.595 | 91 | |
-| 2022 | 6.587 | 84 | |
+| 2022 | 6.587 | 95 | RDF corretto dal MEF (dic 2026) |
 | 2023 | 6.587 | 95 | Ultimo anno disponibile |
 
 > 2015-2016 fuori copertura: il portale Liferay (unica fonte, `docs.opencivitas.it`
 > dismesso) parte dal 2017.
->
-> 2022: il portale espone solo il RDF `2022_FC80TOT_2`, che ha 2 comuni in meno
-> del vecchio `2022_FC80TOT_1` (docs/Wayback): mancano `AL001SIF11BR`,
-> `AL002SIF11BS` → 6585 righe invece di 6587. Il RDF 2022 del portale è anche
-> XML malformato (header rotto, path locali Sogei): il preprocess ha un parser
-> tollerante di fallback.
+
+## Fix fonte 2022 (2026-12-04)
+
+Il MEF/RGS ha pubblicato il RDF 2022 corretto dopo la segnalazione
+`data-advocacy#27` (`opencivitas#16`). Il file è **nuovo**, non sostitutivo:
+
+| | vecchio | nuovo |
+|---|---|---|
+| File | `2022_FC80TOT_2.rdf` | `2022_FC80_TOT_2022_02_1_IT.rdf` |
+| Byte | 18.853.242 | 21.708.648 |
+| md5 | `2744645f…f0db` | `155ede2f…0d0d` |
+| XML | invalido (`mismatched tag`, riga 6790) | valido |
+
+Confronto misurato in sessione (parse con `preprocess.py`, poi clean/mart):
+
+| Layer | vecchio | nuovo | differenza |
+|-------|---------|-------|-----------|
+| Raw | 6.585 righe, 83 colonne | 6.587 righe, 95 colonne | +2 comuni, +12 attributi |
+| Clean | 6.585 righe | 6.587 righe | schema identico |
+| Mart | 6.555 comuni | 6.557 comuni | +2 comuni |
+
+- **Valori identici**: sui 6.482 `username` comuni alle due versioni (clean) e
+  6.452 nel mart, 0 differenze di valore. Non è un dataset diverso, è lo stesso
+  dato.
+- **+2 comuni**: `AL001SIF11BR` (Acqui Terme) e `AL002SIF11BS` (Albera Ligure),
+  entrambi in provincia di Alessandria, con metriche valorizzate.
+- **103 `usr` corretti**: il vecchio RDF aveva username mutilati (prefisso
+  provincia e/o suffisso mancanti, es. `RE021SIF11` invece di `RE021SIF11NA`).
+  91 coincidono per comune/provincia con la riga vecchia e hanno gli stessi
+  valori; 12 non agganciavano l'anagrafica (`comune` NULL) e ora sì →
+  `join_enti_ok` passa da 6.543/6.555 a 6.557/6.557.
+- **+12 attributi** (`USERNAME`, `ENTE`, codici e nomi ISTAT di comune/provincia/
+  regione, `ANNO_INIZIO`/`ANNO_FINE`, `CODICE_MINISTERO_INTERNO`,
+  `TIPOLOGIA_ENTE`): `clean.sql` seleziona colonne esplicite, quindi vengono
+  scartati e non toccano il mart.
+- **Differenza residua, innocua**: in `SERV_NO_VALUT_OUT_TOT` (823 righe) e
+  `SERV_NO_VALUT_SPESA_TOT` (82) il vecchio fallback regex conservava i tab
+  dentro il valore, il parser XML li normalizza a spazio. Colonne non usate a
+  valle.
+- Il fallback regex di `_iter_rig_attrs` resta come rete di sicurezza, ma per il
+  2022 non serve più.
+
+> Totale spesa standard 2022: 38.780.765.265 € (vecchio) → 38.795.201.076 €
+> (nuovo). La differenza (+14.435.811 €) è esattamente la somma dei 2 comuni
+> aggiunti (Acqui Terme 13.991.280 € + Albera Ligure 444.531 €).
 
 ## Colonne chiave stabili (presenti in tutti gli anni)
 

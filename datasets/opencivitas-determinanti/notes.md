@@ -53,18 +53,26 @@ mart_determinanti.sql
 
 ## Anni disponibili
 
-| Anno | Comuni | Colonne RDF | Note |
-|------|--------|-------------|------|
-| 2017 | 6.657 | 98 | Aggiunte determinanti |
-| 2018 | 6.636 | 98 | |
-| 2019 | 6.597 | 97 | |
+| Anno | Righe RDF | Colonne CSV | Note |
+|------|-----------|-------------|------|
+| 2017 | 6.657 | 91 | Aggiunte determinanti |
+| 2018 | 6.636 | 91 | |
+| 2019 | 6.597 | 90 | |
 | 2020 | — | — | Non disponibile (salto) |
-| 2021 | 6.595 | 91 | |
+| 2021 | 6.595 | 83 | |
 | 2022 | 6.587 | 95 | RDF corretto dal MEF (dic 2026) |
 | 2023 | 6.587 | 95 | Ultimo anno disponibile |
 
 > 2015-2016 fuori copertura: il portale Liferay (unica fonte, `docs.opencivitas.it`
 > dismesso) parte dal 2017.
+>
+> "Righe RDF" = righe `<vi:rig>` nel file: includono 30 righe aggregate
+> (nazionale, regioni, aree), quindi il mart tiene ~30 comuni in meno (6.557
+> nel 2022). "Colonne CSV" = colonne del `raw_input.csv` prodotto da
+> `preprocess.py`, non gli attributi del file: al netto dei campi junk
+> (`ccc`, `cic`, `cd`, `pic`, `pd`, `ric`, `rd`), delle colonne rinominate su
+> un unico nome (`DIPENDENTI_X1000AB`) e di quelle interamente vuote. Il RDF
+> 2022 corretto ha 103 attributi → 95 colonne CSV (il vecchio 84 → 83).
 
 ## Fix fonte 2022 (2026-12-04)
 
@@ -82,7 +90,7 @@ Confronto misurato in sessione (parse con `preprocess.py`, poi clean/mart):
 
 | Layer | vecchio | nuovo | differenza |
 |-------|---------|-------|-----------|
-| Raw | 6.585 righe, 83 colonne | 6.587 righe, 95 colonne | +2 comuni, +12 attributi |
+| Raw | 6.585 righe, 83 colonne | 6.587 righe, 95 colonne | +2 comuni, +12 colonne |
 | Clean | 6.585 righe | 6.587 righe | schema identico |
 | Mart | 6.555 comuni | 6.557 comuni | +2 comuni |
 
@@ -96,9 +104,10 @@ Confronto misurato in sessione (parse con `preprocess.py`, poi clean/mart):
   91 coincidono per comune/provincia con la riga vecchia e hanno gli stessi
   valori; 12 non agganciavano l'anagrafica (`comune` NULL) e ora sì →
   `join_enti_ok` passa da 6.543/6.555 a 6.557/6.557.
-- **+12 attributi** (`USERNAME`, `ENTE`, codici e nomi ISTAT di comune/provincia/
+- **+12 colonne** (`USERNAME`, `ENTE`, codici e nomi ISTAT di comune/provincia/
   regione, `ANNO_INIZIO`/`ANNO_FINE`, `CODICE_MINISTERO_INTERNO`,
-  `TIPOLOGIA_ENTE`): `clean.sql` seleziona colonne esplicite, quindi vengono
+  `TIPOLOGIA_ENTE`): attributi nuovi nel file, portati nel CSV da
+  `preprocess.py`; `clean.sql` seleziona colonne esplicite, quindi vengono
   scartati e non toccano il mart.
 - **Differenza residua, innocua**: in `SERV_NO_VALUT_OUT_TOT` (823 righe) e
   `SERV_NO_VALUT_SPESA_TOT` (82) il vecchio fallback regex conservava i tab

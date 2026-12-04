@@ -3,11 +3,12 @@ name: pipeline
 on:
   pull_request:
     types: [closed]
+    # Solo input di dati: un merge che tocca Makefile/workflow non ha un
+    # dataset da rieseguire (il detect usa gli stessi path) e la validazione
+    # di quei file resta su check.yml.
     paths:
       - "datasets/**"
       - "support/**"
-      - "Makefile"
-      - ".github/workflows/pipeline.yml"
   schedule:
     - cron: "0 6 5 * *"
   workflow_dispatch:
@@ -18,10 +19,15 @@ concurrency:
 
 jobs:
   pipeline:
+    if: github.event.pull_request.merged == true || github.event_name != 'pull_request'
     uses: dataciviclab/.github/.github/workflows/pipeline-reusable.yml@main
     with:
       repo-slug: opencivitas
       run-command: make run-all
+      # detect-paths abilita il batch selettivo: dopo un merge si rieseguono
+      # solo i dataset toccati (il reusable genera batch.txt e chiama `make run-batch`).
+      detect-paths: "datasets support"
+      run-batch-command: "make run-batch"
       extra-env: |
         DUCKDB_MEMORY_LIMIT=1.5GB
         DUCKDB_THREADS=2

@@ -31,6 +31,32 @@ run-indicatori:
 
 run-all: support run-determinanti run-fsc-rso run-fprcm run-indicatori
 
+# --- Batch selettivo ---
+
+# batch.txt (un dataset.yml per riga) è generato dal workflow pipeline quando
+# detect-paths è impostato, oppure da `make batch-all` in locale.
+#
+# Un support dataset nel batch vale per tutti i dataset che lo dichiarano, ma
+# `toolkit run --batch` risolve le dipendenze solo in avanti: eseguirebbe il
+# support e lascerebbe i consumer sui mart vecchi fino allo schedule. Qui il
+# caso è raro, quindi si risponde con la run completa (superset corretto)
+# invece di mantenere a mano la mappa support -> consumer.
+.PHONY: run-batch
+run-batch:
+	@if [ ! -s batch.txt ]; then \
+		echo "Nessun dataset da processare"; \
+	elif grep -q '^support/' batch.txt; then \
+		echo "Support dataset nel batch: il cambio vale per i consumer, eseguo la run completa"; \
+		$(MAKE) run-all; \
+	else \
+		$(TOOLKIT) run --batch batch.txt; \
+	fi
+
+.PHONY: batch-all
+batch-all:
+	@find datasets support -name dataset.yml 2>/dev/null | sort > batch.txt
+	@echo "📦 $$(wc -l < batch.txt | tr -d ' ') dataset in batch.txt"
+
 # --- Validazione config ---
 
 .PHONY: check

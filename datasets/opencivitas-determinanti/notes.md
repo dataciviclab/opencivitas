@@ -141,9 +141,16 @@ Le determinanti (F_*) variano tra anni per cambiamenti metodologici.
 - righe aggregate (regioni, ITALIA, aree `ZZ999*`) marchiate nel clean con
   `livello_territoriale`, **escluse dal mart** (`= 'comune'`)
 - **username troncati nella fonte**: il RDF omette il prefisso provincia per
-  ~92 comuni/anno (es. `049SIF11OP` invece di `NA049SIF11OP`). Il clean li
+  92 comuni/anno (es. `049SIF11OP` invece di `NA049SIF11OP`). Il clean li
   recupera con una chiave normalizzata (fallback, usata solo se non ambigua):
   nel 2023 i comuni non agganciati passano da 103 a 12
+- **eccezione 2022**: il RDF corretto ha tutti gli username col prefisso
+  (0 troncati, verificato) → `username` non è una chiave stabile tra anni per
+  quei 92-103 comuni (`NA049SIF11OP` nel 2022, `049SIF11OP` negli altri):
+  un join cross-anno su `username` li perde tutti, mentre il join su
+  `comune`/`provincia` (o via anagrafica enti) funziona. Effetto collaterale
+  positivo: il join della dashboard determinanti↔FSC sul 2022 passa dal 98,4%
+  al 99,9% (6.447 → 6.551 righe agganciate)
 - comuni fuori anagrafica (fusioni/abolizioni) restano con `join_enti_ok=false`
 
 ## Placeholder toolkit

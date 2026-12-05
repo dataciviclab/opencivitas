@@ -24,21 +24,18 @@ OpenCivitas Intelligence incrocia i dati della finanza comunale (FSC — Fondo d
 
 ## Tre modi per accedere ai dati
 
-### 1. Via MCP (toolkit del Lab)
+### 1. Via MCP del Lab (`dataciviclab`)
 
-I dataset sono esposti dal server MCP centralizzato del Lab:
+I dataset pubblicati si interrogano con il server MCP `dataciviclab`
+([dcl-mcp](https://github.com/dataciviclab/dcl-mcp)):
 
-```sql
--- Capacita fiscale pro-capite dei comuni (2025)
-SELECT comune, capacita_fiscale_procapite
-FROM opencivitas_fsc_rso
-WHERE anno = 2025
-ORDER BY capacita_fiscale_procapite DESC;
+```python
+find("<tema>")          # trova dataset e slug
+explore("opencivitas_fsc_rso")       # colonne, anni, marts, gcs_path
+gcs_query("opencivitas_fsc_rso", "SELECT count(*) FROM _data")
 ```
 
-Per le tabelle mart, usa il parametro `table=mart_compose_comuni`.
-
-**Tool disponibili**: `toolkit_dataset` (find, overview), `toolkit_query` (SQL su clean/mart).
+`_data` è il parquet clean del dataset; per i mart aggiungi `layer="mart"`.
 
 ### 2. Via DuckDB diretto
 

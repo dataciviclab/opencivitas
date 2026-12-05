@@ -2,7 +2,7 @@
   "schema_version": 2,
   "repo": "opencivitas",
   "source_repo": "dataciviclab/opencivitas",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "gcs": {
     "clean": "year",
     "prefix": "opencivitas/"
@@ -220,7 +220,7 @@
         "opencivitas_determinanti__mart_determinanti"
       ],
       "last_run": {
-        "at": "2026-12-04T19:29:33.799136+00:00",
+        "at": "2026-12-05T15:20:37.422935+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -328,7 +328,7 @@
         "opencivitas_fprcm__mart_compose_province"
       ],
       "last_run": {
-        "at": "2026-11-25T11:58:04.380172+00:00",
+        "at": "2026-12-05T15:22:21.231549+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -397,7 +397,7 @@
         "opencivitas_fprcm_enti__mart_enti"
       ],
       "last_run": {
-        "at": "2026-11-25T11:53:45.261260+00:00",
+        "at": "2026-12-05T15:18:24.388730+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -456,7 +456,7 @@
         "opencivitas_fsc_enti_rso__mart_enti"
       ],
       "last_run": {
-        "at": "2026-12-04T19:27:51.728398+00:00",
+        "at": "2026-12-05T15:18:20.932458+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -569,7 +569,7 @@
         "opencivitas_fsc_rso__mart_compose_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T11:57:48.448362+00:00",
+        "at": "2026-12-05T15:22:05.932153+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -645,7 +645,7 @@
         "opencivitas_glossario__mart_metadati"
       ],
       "last_run": {
-        "at": "2026-11-25T11:54:10.507443+00:00",
+        "at": "2026-12-05T15:18:48.743411+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -766,7 +766,7 @@
         "opencivitas_indicatori__mart_comuni"
       ],
       "last_run": {
-        "at": "2026-11-25T12:13:22.344750+00:00",
+        "at": "2026-12-05T15:36:00.851144+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }

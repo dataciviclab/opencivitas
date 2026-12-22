@@ -18,7 +18,7 @@ on:
         required: false
         default: ""
       years:
-        description: "Anni per il run: vuoto = default; 'latest' = ultimo anno configurato; oppure lista (es. 2024,2023)."
+        description: "Anni per il run: vuoto = default; 'latest' = ultimo anno configurato; oppure lista valida per tutte le config del batch."
         required: false
         default: ""
 

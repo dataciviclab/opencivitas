@@ -1,8 +1,10 @@
 TOOLKIT = toolkit
 
 # Selezione anni: vuoto = tutti gli anni configurati;
-# "latest" = ultimo anno configurato per ogni dataset; oppure lista
-# esplicita comma-separated (es. 2024,2023).
+# "latest" = ultimo anno configurato per ogni dataset (unico esempio valido
+# per il batch completo); una lista esplicita vale per tutte le config del
+# batch e ogni anno deve esistere in ciascuna (per anni diversi per dataset:
+# `make run/<slug> YEARS=...`).
 # In CI arriva dal reusable (input `years` -> DCL_PIPELINE_YEARS).
 YEARS ?= $(DCL_PIPELINE_YEARS)
 STEP ?= all

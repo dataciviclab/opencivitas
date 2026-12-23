@@ -168,14 +168,14 @@ CANONICAL_COLS = [
 
 def _download_with_retry(url: str) -> bytes:
     """Scarica dal portale con retry e backoff (timeout/errori intermittenti)."""
-    attempts = 4
+    attempts = 8
     for attempt in range(1, attempts + 1):
         try:
-            return download(url, timeout=75, max_retries=1)
+            return download(url, timeout=90, max_retries=1)
         except RuntimeError as exc:
             if attempt == attempts:
                 raise RuntimeError(f"{exc} (dopo {attempts} tentativi)") from exc
-            delay = 5 * (2 ** (attempt - 1))  # 5, 10, 20 secondi
+            delay = min(60, 5 * (2 ** (attempt - 1)))  # 5, 10, 20, 40, 60 secondi
             print(
                 f"  RETRY {attempt}/{attempts - 1} {url}: {exc} — attendo {delay}s",
                 flush=True,

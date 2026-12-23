@@ -13,9 +13,9 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PREPROCESS = [
-    ("datasets/opencivitas-indicatori/preprocess.py", "ind", 75),
-    ("datasets/opencivitas-determinanti/preprocess.py", "det", 75),
-    ("support/opencivitas-glossario/preprocess.py", "gloss", 60),
+    ("datasets/opencivitas-indicatori/preprocess.py", "ind", 90),
+    ("datasets/opencivitas-determinanti/preprocess.py", "det", 90),
+    ("support/opencivitas-glossario/preprocess.py", "gloss", 90),
 ]
 
 HTTP_FILE_CONFIGS = [
@@ -92,9 +92,9 @@ def test_download_retry_esaurisce_tentativi(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(module, "download", always_fail)
     monkeypatch.setattr(module.time, "sleep", sleeps.append)
 
-    with pytest.raises(RuntimeError, match="dopo 4 tentativi"):
+    with pytest.raises(RuntimeError, match="dopo 8 tentativi"):
         module._download_with_retry("https://example.invalid/file")
-    assert sleeps == [5, 10, 20]
+    assert sleeps == [5, 10, 20, 40, 60, 60, 60]
 
 
 @pytest.mark.pure_unit
@@ -103,4 +103,4 @@ def test_http_file_client_ha_timeout_e_retry(rel: str) -> None:
     config = yaml.safe_load((REPO_ROOT / rel).read_text(encoding="utf-8"))
     client = config["raw"]["sources"][0]["client"]
     assert client["timeout"] == 120
-    assert client["retries"] == 4
+    assert client["retries"] == 8

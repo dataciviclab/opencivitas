@@ -153,4 +153,4 @@ def test_download_fallito_solleva(
         gprep.download_and_read_metadata(
             "https://example.invalid/meta.xlsx", tmp_path, "amministrazione", 2023
         )
-    assert sleeps == [5, 10, 20]
+    assert sleeps == [5, 10, 20, 40, 60, 60, 60]

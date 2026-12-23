@@ -36,7 +36,7 @@ raw:
       type: http_file
       client:
         timeout: 120
-        retries: 4
+        retries: 8
       args:
         url: "https://www.opencivitas.it/portale/documents/20118/0/"
         url_suffix_by_year:

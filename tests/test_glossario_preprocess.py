@@ -140,12 +140,17 @@ def test_extract_workbook_foglio_mancante_solleva(tmp_path: Path) -> None:
 
 
 @pytest.mark.pure_unit
-def test_download_fallito_solleva(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_download_fallito_solleva(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     def _fail(*args, **kwargs):
         raise RuntimeError("HTTP 404")
 
+    sleeps: list[float] = []
     monkeypatch.setattr(gprep, "download", _fail)
+    monkeypatch.setattr(gprep.time, "sleep", sleeps.append)
     with pytest.raises(gprep.MetadataError, match="download"):
         gprep.download_and_read_metadata(
             "https://example.invalid/meta.xlsx", tmp_path, "amministrazione", 2023
         )
+    assert sleeps == [5, 10, 20]

@@ -11,6 +11,7 @@ Usage: python preprocess.py <year> <output.csv>
 import csv
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 from lab_connectors.http.download import download
@@ -90,6 +91,24 @@ AMBITI = [
 ]
 
 
+def _download_with_retry(url: str) -> bytes:
+    """Scarica dal portale con retry e backoff (timeout/errori intermittenti)."""
+    attempts = 4
+    for attempt in range(1, attempts + 1):
+        try:
+            return download(url, timeout=75, max_retries=1)
+        except RuntimeError as exc:
+            if attempt == attempts:
+                raise RuntimeError(f"{exc} (dopo {attempts} tentativi)") from exc
+            delay = 5 * (2 ** (attempt - 1))  # 5, 10, 20 secondi
+            print(
+                f"  RETRY {attempt}/{attempts - 1} {url}: {exc} — attendo {delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def read_csv(path):
     """Legge il CSV provando UTF-8 con BOM, poi fallback Latin-1."""
     for enc in ("utf-8-sig", "latin-1"):
@@ -125,10 +144,14 @@ def main():
             url = f"{PORTAL_BASE}{PORTAL[year][sigla]}"
             csv_path = Path(tmp_dir) / f"{sigla}.csv"
             try:
-                data = download(url, timeout=60)
-            except RuntimeError:
-                print(f"  SKIP {sigla} ({ambito_nome}) — non disponibile", flush=True)
-                continue
+                data = _download_with_retry(url)
+            except RuntimeError as exc:
+                print(
+                    f"  ERRORE {sigla} ({ambito_nome}): {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                sys.exit(1)
             csv_path.write_bytes(data)
 
             rows_data = read_csv(csv_path)

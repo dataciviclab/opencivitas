@@ -17,6 +17,9 @@ raw:
   sources:
     - name: "opencivitas_fprcm_enti_2026_xlsx"
       type: "http_file"
+      client:
+        timeout: 120
+        retries: 4
       args:
         url: "https://www.opencivitas.it/portale/documents/20118/0/Metadati_Enti_FPRCM_2026.xlsx/fd0e57c0-72ea-c7fc-dd01-08a160bf060f"
         filename: "Metadati_Enti_FPRCM_2026.xlsx"

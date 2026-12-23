@@ -12,6 +12,7 @@ import csv
 import math
 import sys
 import tempfile
+import time
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
@@ -241,11 +242,29 @@ def extract_workbook(xlsx_path, year: int, ambito_nome: str) -> list[dict[str, s
         workbook.close()
 
 
+def _download_with_retry(url: str) -> bytes:
+    """Scarica dal portale con retry e backoff (timeout/errori intermittenti)."""
+    attempts = 4
+    for attempt in range(1, attempts + 1):
+        try:
+            return download(url, timeout=60, max_retries=1)
+        except RuntimeError as exc:
+            if attempt == attempts:
+                raise RuntimeError(f"{exc} (dopo {attempts} tentativi)") from exc
+            delay = 5 * (2 ** (attempt - 1))  # 5, 10, 20 secondi
+            print(
+                f"  RETRY {attempt}/{attempts - 1} {url}: {exc} — attendo {delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def download_and_read_metadata(url, tmp_dir, ambito_nome, year):
     """Scarica un XLSX diretto dal portale e ne estrae i metadati."""
     xlsx_path = Path(tmp_dir) / "meta.xlsx"
     try:
-        data = download(url, timeout=30)
+        data = _download_with_retry(url)
     except RuntimeError as exc:
         raise MetadataError(f"download fallito: {exc}") from exc
     try:

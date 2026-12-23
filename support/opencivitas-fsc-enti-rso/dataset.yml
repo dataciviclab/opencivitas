@@ -21,6 +21,9 @@ raw:
   sources:
     - name: "opencivitas_fsc_enti_2025_xlsx"
       type: "http_file"
+      client:
+        timeout: 120
+        retries: 4
       args:
         url: "https://www.opencivitas.it/portale/documents/20118/0/Metadati_Enti_FSC_2025/ce487ca0-53ee-5162-7df9-24307a773af4"
         filename: "Metadati_Enti_FSC_2025.xlsx"

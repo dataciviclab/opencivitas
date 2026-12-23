@@ -47,6 +47,10 @@ SELECT
   provincia,
   regione,
   regione_istat_cod,
+  codice_istat,
+  codice_catastale,
+  sigla_provincia,
+  join_comuni_master_ok,
   -- Popolazione (derivata)
   popolazione,
   -- Spesa

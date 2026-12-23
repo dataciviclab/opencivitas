@@ -87,3 +87,55 @@ def test_fsc_explorer_marts_espongono_rotture_2021_2026(rel: str) -> None:
     assert "neutralizzazione_rifiuti" in sql
     assert "roma_esclusa" in sql
     assert "regime_metodo" in sql
+
+
+@pytest.mark.regression
+def test_support_enti_usa_comuni_master_con_codice_istat_nullable() -> None:
+    config = yaml.safe_load(_read("support/opencivitas-fsc-enti-rso/dataset.yml"))
+    ext = next(s for s in config["support"] if s["name"] == "comuni_master")
+    assert ext["type"] == "external"
+    assert ext["repo"] == "dataset-incubator"
+    assert ext["slug"] == "comuni_master"
+    assert ext["layer"] == "clean"
+    assert ext["years"] == [2026]
+    sql = _read("support/opencivitas-fsc-enti-rso/sql/clean.sql")
+    assert "{support.comuni_master.path}" in sql
+    assert "join_comuni_master_ok" in sql
+    assert "codice_istat" not in config["clean"]["validate"]["not_null"]
+    assert "codice_istat" not in config["mart"]["validate"]["table_rules"]["mart_enti"]["primary_key"]
+
+
+@pytest.mark.regression
+@pytest.mark.parametrize(
+    ("config_rel", "clean_rel", "mart_rel"),
+    [
+        (
+            "datasets/opencivitas-fsc-rso/dataset.yml",
+            "datasets/opencivitas-fsc-rso/sql/clean.sql",
+            "datasets/opencivitas-fsc-rso/sql/mart_compose.sql",
+        ),
+        (
+            "datasets/opencivitas-determinanti/dataset.yml",
+            "datasets/opencivitas-determinanti/sql/clean.sql",
+            "datasets/opencivitas-determinanti/sql/mart_determinanti.sql",
+        ),
+        (
+            "datasets/opencivitas-indicatori/dataset.yml",
+            "datasets/opencivitas-indicatori/sql/clean.sql",
+            "datasets/opencivitas-indicatori/sql/mart_comuni.sql",
+        ),
+    ],
+)
+def test_codice_istat_propagato_con_flag(
+    config_rel: str, clean_rel: str, mart_rel: str
+) -> None:
+    config = yaml.safe_load(_read(config_rel))
+    clean_sql = _read(clean_rel)
+    mart_sql = _read(mart_rel)
+    assert "codice_istat" in clean_sql
+    assert "join_comuni_master_ok" in clean_sql
+    assert "codice_istat" in mart_sql
+    assert "join_comuni_master_ok" in mart_sql
+    assert "codice_istat" in config["clean"]["required_columns"]
+    assert "join_comuni_master_ok" in config["clean"]["required_columns"]
+    assert "codice_istat" not in config["clean"]["validate"].get("not_null", [])

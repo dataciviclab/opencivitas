@@ -43,6 +43,8 @@ clean:
     - spesa_storica_procapite
     - livello_servizi
     - livello_spesa
+    - codice_istat
+    - join_comuni_master_ok
     - join_enti_ok
     - livello_territoriale
   validate:
@@ -75,6 +77,8 @@ mart:
           - "username"
           - "comune"
           - "regione"
+          - "codice_istat"
+          - "join_comuni_master_ok"
           - "popolazione"
           - "spesa_standard_procapite"
           - "spesa_storica_procapite"

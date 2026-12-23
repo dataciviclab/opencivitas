@@ -11,8 +11,13 @@ Anagrafica enti. Un record per ente.
 | provincia | VARCHAR | Codice provincia a 3 cifre (es. `012`), non la sigla |
 | regione | VARCHAR | Nome regione |
 | regione_istat_cod | INTEGER | Codice ISTAT regione; può essere `NULL` o `0` per righe aggregate o anomalie della fonte |
+| codice_istat | VARCHAR | Codice ISTAT comune (6 cifre, nullable) da `comuni_master` |
+| codice_catastale | VARCHAR | Codice catastale (nullable) da `comuni_master` |
+| sigla_provincia | VARCHAR | Sigla provincia (nullable) da `comuni_master` |
+| join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
+| match_comuni_master | VARCHAR | `nome_provincia`, `username` o NULL |
 
-Nota: l'anagrafica 2025 include 16 righe aggregate (`ZZ999REG*` e `ZZ999ITA*`) e 6 comuni con `regione_istat_cod=0` nel file sorgente. Per i comuni usare `username NOT LIKE 'ZZ999%'`.
+Nota: l'anagrafica 2025 include 16 righe aggregate (`ZZ999REG*` e `ZZ999ITA*`) e 6 comuni con `regione_istat_cod=0` nel file sorgente. Per i comuni usare `username NOT LIKE 'ZZ999%'`. Il lookup `comuni_master` è uno snapshot 2026 esterno (`dataset-incubator`): su 2025 aggancia 6.554/6.557 comuni (`CASTEGNERO`, `LIRIO`, `NANTO` restano fuori). L'anagrafica FSC 2026 della fonte non contiene Roma: il perimetro resta quindi 2025.
 
 ## opencivitas_glossario (support)
 
@@ -39,6 +44,8 @@ Benchmarking comuni: spesa standard vs storica, performance, quadrante.
 | comune | VARCHAR | Nome comune |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
+| codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | popolazione | FLOAT | Popolazione derivata da `spesa_standard / spesa_standard_procapite` (non usare per mischiarla con la popolazione FSC) |
 | spesa_standard_procapite | FLOAT | Spesa standard pro-capite |
 | spesa_storica_procapite | FLOAT | Spesa storica pro-capite |
@@ -60,6 +67,8 @@ FSC (Fondo di Solidarieta Comunale) multi-anno.
 | comune | VARCHAR | Nome comune |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
 | anno | INTEGER | Anno di riferimento (2019 assente; 2026 con Roma Capitale esclusa dal riparto standard) |
+| codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | popolazione | FLOAT | Popolazione FSC |
 | capacita_fiscale | FLOAT | Capacita fiscale |
 | fondo_perequativo | FLOAT | Fondo perequativo |
@@ -90,6 +99,8 @@ Indicatori di servizio multi-ambito, formato EAV.
 | denominazione | VARCHAR | Nome ente |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
+| codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | join_enti_ok | BOOLEAN | True se la geografia è stata agganciata all'anagrafica enti |
 | join_metadati_ok | BOOLEAN | True se l'indicatore ha una voce nel glossario per lo stesso anno/ambito |
 | livello_territoriale | VARCHAR | `comune` / `regione` / `nazionale` / `altro` — solo nel **clean**; il mart è solo comuni |
@@ -114,6 +125,14 @@ ufficiali della fonte), non sommare i mart.
 RDF. Nel clean/mart hanno `join_enti_ok = false`; i determinanti normalizzano lo
 username canonico per i troncati non ambigui (`049SIF11OP` → `NA049SIF11OP`) e
 conservano l'originale in `username_fonte`.
+
+**Codice ISTAT**: `codice_istat` arriva dal lookup esterno `comuni_master`
+(snapshot 2026 di `dataset-incubator`), con match su nome normalizzato +
+provincia e fallback su username; è **nullable** con
+`join_comuni_master_ok`. Sui comuni 2025 mancano 3 casi (`CASTEGNERO`, `LIRIO`,
+`NANTO`). Non è una chiave obbligatoria dei mart né va usato per join esterni
+senza gestire i NULL. `mart_comuni` conserva anche i comuni non agganciati: chi
+legge il mart deve filtrare `join_enti_ok = true` se vuole la geografia.
 
 ## opencivitas_fprcm
 

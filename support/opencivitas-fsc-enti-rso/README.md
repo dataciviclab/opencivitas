@@ -1,21 +1,15 @@
-# b_enti
+# opencivitas_fsc_enti_rso
 
-Source `B` - metadati enti FSC 2025 per il mapping `USERNAME -> comune`.
+Anagrafica enti FSC 2025 (`USERNAME -> comune/provincia/regione`) arricchita con il lookup esterno `comuni_master` (snapshot 2026, `dataset-incubator`) per:
 
-## Stato
+- `codice_istat` (6 cifre, nullable)
+- `codice_catastale`
+- `sigla_provincia`
+- `join_comuni_master_ok` / `match_comuni_master`
 
-`incubating` - sorgente interna del candidate
-[opencivitas-fsc-rso](../../README.md), nata durante il lavoro su
-[#85](https://github.com/dataciviclab/dataset-incubator/issues/85).
+Il match prova nome normalizzato + provincia, poi il fallback username (sigla provincia + ultime 3 cifre). I comuni non agganciati restano con `codice_istat = NULL` e `join_comuni_master_ok = false`: il codice ISTAT non è una chiave obbligatoria.
 
-## Uso previsto
-
-Decodificare la chiave tecnica `USERNAME` presente nei file OpenCivitas FSC 2025 e
-agganciare:
-
-- denominazione comune
-- provincia
-- regione
+Impatto qualitativo su 2025: 6.554/6.557 comuni agganciati; restano fuori `CASTEGNERO`, `LIRIO`, `NANTO` (fusioni/varianti non presenti nello snapshot 2026). L'anagrafica 2026 della fonte esclude Roma ed è quindi peggiore per la copertura storica.
 
 ## Dataset
 

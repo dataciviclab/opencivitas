@@ -57,7 +57,8 @@ enti_norm AS (
   SELECT
     username,
     regexp_replace(username, '^[A-Z]+', '') AS k,
-    denominazione, provincia, regione, regione_istat_cod
+    denominazione, provincia, regione, regione_istat_cod,
+    codice_istat, codice_catastale, sigla_provincia, join_comuni_master_ok
   FROM enti
   WHERE username NOT LIKE 'ZZ999%'
   QUALIFY count(*) OVER (PARTITION BY regexp_replace(username, '^[A-Z]+', '')) = 1
@@ -70,6 +71,10 @@ SELECT
   COALESCE(e.provincia, en.provincia) AS provincia,
   COALESCE(e.regione, en.regione) AS regione,
   COALESCE(e.regione_istat_cod, en.regione_istat_cod) AS regione_istat_cod,
+  COALESCE(e.codice_istat, en.codice_istat) AS codice_istat,
+  COALESCE(e.codice_catastale, en.codice_catastale) AS codice_catastale,
+  COALESCE(e.sigla_provincia, en.sigla_provincia) AS sigla_provincia,
+  COALESCE(e.join_comuni_master_ok, en.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
   -- Spesa standard vs storica
   p.spesa_standard,
   p.spesa_standard_procapite,

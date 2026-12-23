@@ -53,6 +53,8 @@ clean:
     - provincia
     - regione
     - regione_istat_cod
+    - codice_istat
+    - join_comuni_master_ok
     - join_enti_ok
     - join_metadati_ok
     - livello_territoriale
@@ -114,6 +116,8 @@ mart:
           - "anno"
           - "comune"
           - "regione"
+          - "codice_istat"
+          - "join_comuni_master_ok"
           - "join_enti_ok"
         not_null:
           - "username"

@@ -45,6 +45,10 @@ SELECT
   e.provincia,
   e.regione,
   e.regione_istat_cod,
+  e.codice_istat,
+  e.codice_catastale,
+  e.sigla_provincia,
+  COALESCE(e.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
   -- Livello territoriale: la fonte include righe aggregate (regioni, ITALIA)
   -- mescolate ai comuni. Le marchiamo per non sommarle per errore.
   CASE

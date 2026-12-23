@@ -47,6 +47,10 @@ with_geo AS (
         e.provincia,
         e.regione,
         e.regione_istat_cod,
+        e.codice_istat,
+        e.codice_catastale,
+        e.sigla_provincia,
+        COALESCE(e.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
         f.popolazione,
         e.username IS NOT NULL AS join_enti_ok
     FROM pivotted p

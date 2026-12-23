@@ -69,6 +69,8 @@ clean:
     - provincia
     - regione
     - regione_istat_cod
+    - codice_istat
+    - join_comuni_master_ok
     - popolazione
     - capacita_fiscale
     - fondo_perequativo
@@ -109,6 +111,8 @@ mart:
         required_columns:
           - "username"
           - "comune"
+          - "codice_istat"
+          - "join_comuni_master_ok"
           - "popolazione"
           - "capacita_fiscale"
           - "fondo_perequativo"

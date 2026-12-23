@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -12,7 +14,31 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MODULE_PATH = REPO_ROOT / "support" / "opencivitas-glossario" / "preprocess.py"
 
 
+def _ensure_lab_connectors_stub() -> None:
+    """Nel job CI `dev` non installa lab-connectors: basta uno stub per i test puri."""
+    try:
+        import lab_connectors.http.download  # noqa: F401
+        return
+    except ModuleNotFoundError:
+        pass
+
+    lab = types.ModuleType("lab_connectors")
+    http = types.ModuleType("lab_connectors.http")
+    download_mod = types.ModuleType("lab_connectors.http.download")
+
+    def _unavailable(*args, **kwargs):
+        raise RuntimeError("lab_connectors non disponibile nei test unitari")
+
+    download_mod.download = _unavailable
+    lab.http = http
+    http.download = download_mod
+    sys.modules.setdefault("lab_connectors", lab)
+    sys.modules.setdefault("lab_connectors.http", http)
+    sys.modules.setdefault("lab_connectors.http.download", download_mod)
+
+
 def _load_module():
+    _ensure_lab_connectors_stub()
     spec = importlib.util.spec_from_file_location(
         "opencivitas_glossario_preprocess", MODULE_PATH
     )

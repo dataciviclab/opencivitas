@@ -138,8 +138,8 @@ Oltre ai mart comunali/enti, ogni dataset principale espone mart aggregati pensa
 
 | Mart | Granularità | Colonne principali |
 |---|---|---|
-| `opencivitas_fsc_rso__mart_fsc_serie` | anno | `n_comuni`, `popolazione`, `fsc_totale`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
-| `opencivitas_fsc_rso__mart_fsc_regioni` | anno × regione | `n_comuni`, `popolazione`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
+| `opencivitas_fsc_rso__mart_fsc_serie` | anno | `neutralizzazione_rifiuti`, `roma_esclusa`, `regime_metodo`, `n_comuni`, `popolazione`, `fsc_totale`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
+| `opencivitas_fsc_rso__mart_fsc_regioni` | anno × regione | `neutralizzazione_rifiuti`, `roma_esclusa`, `regime_metodo`, `n_comuni`, `popolazione`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
 | `opencivitas_indicatori__mart_indicatori_core_serie` | anno × indicatore (`raccolta_differenziata`, `spazi_scolastici`, `servizi_sociali`) | `n_comuni`, `copertura_pct`, `media`, `mediana` |
 | `opencivitas_indicatori__mart_indicatori_core_regioni` | anno × regione × indicatore | `n_comuni`, `copertura_pct`, `media`, `mediana` |
 | `opencivitas_determinanti__mart_determinanti_serie` | anno | `n_comuni`, `spesa_standard_procapite_mediana`, `spesa_storica_procapite_mediana`, `quota_non_valutabile` |
@@ -148,3 +148,5 @@ Oltre ai mart comunali/enti, ogni dataset principale espone mart aggregati pensa
 | `opencivitas_fprcm__mart_fprcm_regioni` | anno × regione | `n_enti`, `popolazione`, `capacita_fiscale_procapite`, `fabbisogni_standard_procapite`, `contributi_correnti_procapite` |
 
 Le schede possono usare anche i mart esistenti per ranking e dettaglio: `mart_compose_comuni` (FSC), `mart_comuni` (indicatori), `mart_determinanti`, `mart_compose_province` (FPRCM).
+
+**Rotture FSC esplicite nei mart Explorer:** `mart_fsc_serie` e `mart_fsc_regioni` espongono `neutralizzazione_rifiuti` (True dal 2021), `roma_esclusa` (True nel 2026) e `regime_metodo` (`2017_2020_pre_neutralizzazione`, `2021_2025_rifiuti_neutralizzati`, `2026_roma_esclusa`). Le card devono usare questi flag o dichiarare la rottura: 2019 è assente e 2026 non è confrontabile con gli anni precedenti. `mart_compose_comuni` resta la tabella di dettaglio comunale senza flag di regime.

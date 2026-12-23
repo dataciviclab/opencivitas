@@ -126,6 +126,9 @@ mart:
           - "anno"
         required_columns:
           - "anno"
+          - "neutralizzazione_rifiuti"
+          - "roma_esclusa"
+          - "regime_metodo"
           - "n_comuni"
           - "popolazione"
           - "fsc_totale"
@@ -144,6 +147,9 @@ mart:
         required_columns:
           - "anno"
           - "regione"
+          - "neutralizzazione_rifiuti"
+          - "roma_esclusa"
+          - "regime_metodo"
           - "n_comuni"
           - "popolazione"
           - "fsc_procapite"

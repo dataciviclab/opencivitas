@@ -3,6 +3,13 @@
 
 SELECT
   anno,
+  CASE WHEN anno >= 2021 THEN TRUE ELSE FALSE END AS neutralizzazione_rifiuti,
+  CASE WHEN anno = 2026 THEN TRUE ELSE FALSE END AS roma_esclusa,
+  CASE
+    WHEN anno = 2026 THEN '2026_roma_esclusa'
+    WHEN anno >= 2021 THEN '2021_2025_rifiuti_neutralizzati'
+    ELSE '2017_2020_pre_neutralizzazione'
+  END AS regime_metodo,
   COUNT(*) AS n_comuni,
   SUM(popolazione) AS popolazione,
   SUM(dotazione_finale_fsc) AS fsc_totale,

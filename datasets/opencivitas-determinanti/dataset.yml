@@ -21,6 +21,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: format_parse
+      reason: "Scarica l'RDF XML annuale dal portale Liferay OpenCivitas (URL con UUID) e lo converte in CSV wide con colonne canoniche"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

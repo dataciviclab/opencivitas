@@ -9,12 +9,16 @@ Usage: python preprocess.py <year> <output.csv>
 """
 
 import csv
-import os
+import math
 import sys
 import tempfile
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
 
 from lab_connectors.http.download import download
+from openpyxl import load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 
 # Portale Liferay OpenCivitas: XLSX diretti (URL con UUID). Il vecchio dominio
 # docs.opencivitas.it è dismesso. Se un run va in 404, recuperare il nuovo URL
@@ -96,139 +100,158 @@ AMBITI = [
 ]
 
 
-def download_and_read_metadata(url, tmp_dir, ambito_nome, year):
-    """Scarica un XLSX diretto dal portale e legge i fogli Indicatori/Determinanti/Codici."""
-    xlsx_path = os.path.join(tmp_dir, "meta.xlsx")
+class MetadataError(RuntimeError):
+    """Errore leggibile nel download o nella lettura di un XLSX di metadati."""
 
+
+# 2023: colonne in italiano; anni precedenti: prefisso VAR_*.
+SHEET_SPECS = [
+    {
+        "tipo": "IND",
+        "sheet_prefixes": ("INDICATORI",),
+        "codice": ("VAR_IND_COD", "Codice Indicatore"),
+        "descrizione": ("VAR_IND_DES", "Descrizione"),
+        "categoria": ("VAR_IND_TIP", "Tipo di indicatore"),
+        "funzione": ("VAR_IND_FUNZIONE", "Funzione"),
+        "ordine": ("VAR_IND_ORD", "Var Ord"),
+    },
+    {
+        "tipo": "DET",
+        "sheet_prefixes": ("DETERMINANTI", "DET_"),
+        "codice": ("VAR_DET_COD", "Codice Determinante"),
+        "descrizione": ("VAR_DET_DES", "Descrizione"),
+        "categoria": ("VAR_DET_CAT_DES", "Categoria"),
+        "funzione": ("VAR_DET_FUNZIONE", "Funzione"),
+        "ordine": (),
+    },
+    {
+        "tipo": "COD",
+        "sheet_prefixes": ("CODICI",),
+        "codice": ("CODICE",),
+        "descrizione": ("DESCRIZIONE CODICE", "DESCRIZIONE_CODICE"),
+        "categoria": (),
+        "funzione": ("FUNZIONE",),
+        "ordine": (),
+    },
+]
+
+
+def _text(value: object) -> str:
+    """Converte un valore di cella in stringa, trattando None/NaN come vuoto."""
+    if value is None:
+        return ""
+    if isinstance(value, float):
+        if math.isnan(value):
+            return ""
+        if value.is_integer():
+            return str(int(value))
+    return str(value).strip()
+
+
+def _cell(row: dict[str, object], col: str | None) -> str:
+    """Legge una cella da una riga normalizzando None/NaN a stringa vuota."""
+    if not col:
+        return ""
+    return _text(row.get(col))
+
+
+def _pick(columns: list[str], *candidates: str) -> str | None:
+    """Trova la prima colonna candidata nella testata del foglio."""
+    for candidate in candidates:
+        if candidate in columns:
+            return candidate
+    normalized = {c.upper().replace(" ", "_"): c for c in columns if c}
+    for candidate in candidates:
+        key = candidate.upper().replace(" ", "_")
+        if key in normalized:
+            return normalized[key]
+    return None
+
+
+def _find_sheet(sheet_names: list[str], prefixes: tuple[str, ...]) -> str | None:
+    for name in sheet_names:
+        upper = name.upper()
+        if any(upper.startswith(prefix) for prefix in prefixes):
+            return name
+    return None
+
+
+def _extract_sheet(sheet, spec, year: int, ambito_nome: str) -> list[dict[str, str]]:
+    # I file 2018-2023 dichiarano dimensioni A1:A1: senza reset_dimensions()
+    # openpyxl in read_only leggerebbe solo la prima colonna.
+    if hasattr(sheet, "reset_dimensions"):
+        sheet.reset_dimensions()
+    iterator = sheet.iter_rows(values_only=True)
+    header_row = next(iterator, None)
+    if header_row is None:
+        return []
+
+    headers = [_text(v) for v in header_row]
+    columns = {
+        field: _pick(headers, *spec[field])
+        for field in ("codice", "descrizione", "categoria", "funzione", "ordine")
+    }
+    if not columns["codice"] or not columns["descrizione"]:
+        raise MetadataError(
+            f"foglio {sheet.title!r} senza colonne codice/descrizione attese "
+            f"(intestazioni: {headers})"
+        )
+
+    rows = []
+    for values in iterator:
+        record = dict(zip(headers, values))
+        codice = _cell(record, columns["codice"])
+        descrizione = _cell(record, columns["descrizione"])
+        if not codice or not descrizione:
+            continue
+        rows.append(
+            {
+                "codice_indicatore": codice,
+                "descrizione": descrizione,
+                "tipo": spec["tipo"],
+                "categoria": _cell(record, columns["categoria"]),
+                "funzione": _cell(record, columns["funzione"]),
+                "ordine": _cell(record, columns["ordine"]),
+                "anno": str(year),
+                "ambito": ambito_nome,
+            }
+        )
+    return rows
+
+
+def extract_workbook(xlsx_path, year: int, ambito_nome: str) -> list[dict[str, str]]:
+    """Legge i fogli Indicatori/Determinanti/Codici di un XLSX di metadati."""
+    try:
+        workbook = load_workbook(xlsx_path, read_only=True, data_only=True)
+    except (InvalidFileException, BadZipFile, ParseError, OSError, ValueError, KeyError) as exc:
+        raise MetadataError(f"XLSX corrotto o illeggibile ({xlsx_path}): {exc}") from exc
+
+    try:
+        rows = []
+        for spec in SHEET_SPECS:
+            sheet_name = _find_sheet(workbook.sheetnames, spec["sheet_prefixes"])
+            if sheet_name is None:
+                raise MetadataError(
+                    f"foglio {spec['tipo']} mancante (fogli trovati: {workbook.sheetnames})"
+                )
+            rows.extend(_extract_sheet(workbook[sheet_name], spec, year, ambito_nome))
+        return rows
+    finally:
+        workbook.close()
+
+
+def download_and_read_metadata(url, tmp_dir, ambito_nome, year):
+    """Scarica un XLSX diretto dal portale e ne estrae i metadati."""
+    xlsx_path = Path(tmp_dir) / "meta.xlsx"
     try:
         data = download(url, timeout=30)
-    except RuntimeError:
-        return []
-
+    except RuntimeError as exc:
+        raise MetadataError(f"download fallito: {exc}") from exc
     try:
-        with open(xlsx_path, "wb") as f:
-            f.write(data)
-    except Exception:
-        return []
-
-    # Leggi fogli Indicatori, Determinanti, Codici con pandas
-    try:
-        import pandas as pd
-
-        xls = pd.ExcelFile(xlsx_path)
-        rows = []
-
-        # 2023: colonne in italiano; anni precedenti: prefisso VAR_*
-        def _pick(df, *candidates):
-            for c in candidates:
-                if c in df.columns:
-                    return c
-            return None
-
-        # Foglio 1: Indicatori
-        sheet_ind = None
-        for s in xls.sheet_names:
-            if s.upper().startswith("INDICATORI"):
-                sheet_ind = s
-                break
-        if sheet_ind:
-            df = pd.read_excel(xls, sheet_name=sheet_ind)
-            cod_col = _pick(df, "VAR_IND_COD", "Codice Indicatore")
-            des_col = _pick(df, "VAR_IND_DES", "Descrizione")
-            if cod_col and des_col:
-                for _, r in df.iterrows():
-                    codice = str(r.get(cod_col, "")).strip()
-                    desc = str(r.get(des_col, "")).strip()
-                    if codice and desc and codice != "nan":
-                        rows.append(
-                            {
-                                "codice_indicatore": codice,
-                                "descrizione": desc,
-                                "tipo": "IND",
-                                "categoria": str(
-                                    r.get(_pick(df, "VAR_IND_TIP", "Tipo di indicatore") or "", "")
-                                ).strip(),
-                                "funzione": str(
-                                    r.get(_pick(df, "VAR_IND_FUNZIONE", "Funzione") or "", "")
-                                ).strip(),
-                                "ordine": str(
-                                    r.get(_pick(df, "VAR_IND_ORD", "Var Ord") or "", "")
-                                ).strip(),
-                                "anno": str(year),
-                                "ambito": ambito_nome,
-                            }
-                        )
-
-        # Foglio 2: Determinanti — 2023 usa il prefisso abbreviato "Det_"
-        sheet_det = None
-        for s in xls.sheet_names:
-            su = s.upper()
-            if su.startswith("DETERMINANTI") or su.startswith("DET_"):
-                sheet_det = s
-                break
-        if sheet_det:
-            df = pd.read_excel(xls, sheet_name=sheet_det)
-            cod_col = _pick(df, "VAR_DET_COD", "Codice Determinante")
-            des_col = _pick(df, "VAR_DET_DES", "Descrizione")
-            if cod_col and des_col:
-                for _, r in df.iterrows():
-                    codice = str(r.get(cod_col, "")).strip()
-                    desc = str(r.get(des_col, "")).strip()
-                    if codice and desc and codice != "nan":
-                        rows.append(
-                            {
-                                "codice_indicatore": codice,
-                                "descrizione": desc,
-                                "tipo": "DET",
-                                "categoria": str(
-                                    r.get(_pick(df, "VAR_DET_CAT_DES", "Categoria") or "", "")
-                                ).strip(),
-                                "funzione": str(
-                                    r.get(_pick(df, "VAR_DET_FUNZIONE", "Funzione") or "", "")
-                                ).strip(),
-                                "ordine": "",
-                                "anno": str(year),
-                                "ambito": ambito_nome,
-                            }
-                        )
-
-        # Foglio 3: Codici anomalia (identico tra anni)
-        sheet_cod = None
-        for s in xls.sheet_names:
-            if s.upper().startswith("CODICI"):
-                sheet_cod = s
-                break
-        if sheet_cod:
-            df = pd.read_excel(xls, sheet_name=sheet_cod)
-            col_map = {c.upper().replace(" ", "_"): c for c in df.columns}
-            cod_col = col_map.get("CODICE", "")
-            des_col = col_map.get("DESCRIZIONE_CODICE", "")
-            fun_col = col_map.get("FUNZIONE", "")
-            if cod_col and des_col:
-                for _, r in df.iterrows():
-                    codice = str(r.get(cod_col, "")).strip()
-                    desc = str(r.get(des_col, "")).strip()
-                    if codice and desc and codice != "nan":
-                        rows.append(
-                            {
-                                "codice_indicatore": codice,
-                                "descrizione": desc,
-                                "tipo": "COD",
-                                "categoria": "",
-                                "funzione": str(r.get(fun_col, "")).strip(),
-                                "ordine": "",
-                                "anno": str(year),
-                                "ambito": ambito_nome,
-                            }
-                        )
-
-        return rows
-    except ImportError:
-        print("ERRORE: pandas non installato", file=sys.stderr)
-        sys.exit(1)
-    except Exception as e:
-        print(f"  ERRORE lettura XLSX: {e}", file=sys.stderr)
-        return []
+        xlsx_path.write_bytes(data)
+    except OSError as exc:
+        raise MetadataError(f"scrittura XLSX fallita ({xlsx_path}): {exc}") from exc
+    return extract_workbook(xlsx_path, year, ambito_nome)
 
 
 def main():
@@ -248,6 +271,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp_dir:
         all_rows = []
         total_downloaded = 0
+        errors = 0
 
         for sigla, ambito_nome in AMBITI:
             if (year, sigla) in KNOWN_MISSING:
@@ -255,21 +279,28 @@ def main():
                 continue
 
             url = f"{PORTAL_BASE}{PORTAL[year][sigla]}"
-            rows = download_and_read_metadata(url, tmp_dir, ambito_nome, year)
+            try:
+                rows = download_and_read_metadata(url, tmp_dir, ambito_nome, year)
+            except MetadataError as exc:
+                errors += 1
+                print(f"  ERRORE {sigla} ({ambito_nome}): {exc}", file=sys.stderr, flush=True)
+                continue
+
             if rows:
                 all_rows.extend(rows)
                 total_downloaded += 1
                 print(f"  OK {sigla} ({ambito_nome}) — {len(rows)} voci", flush=True)
             else:
-                print(f"  SKIP {sigla} ({ambito_nome})", flush=True)
+                print(f"  SKIP {sigla} ({ambito_nome}) — nessuna voce", flush=True)
 
         if not all_rows:
             print("ERRORE: nessun metadato scaricato", file=sys.stderr)
             sys.exit(1)
 
-        if total_downloaded < expected:
+        if total_downloaded < expected or errors:
             print(
-                f"ERRORE: solo {total_downloaded}/{expected} ambiti scaricati, richiesti tutti e {expected}",
+                f"ERRORE: solo {total_downloaded}/{expected} ambiti scaricati, "
+                f"richiesti tutti e {expected} ({errors} errori)",
                 file=sys.stderr,
             )
             sys.exit(1)

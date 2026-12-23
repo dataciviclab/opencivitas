@@ -176,7 +176,8 @@ def download_rdf(url, tmp_dir):
         with open(rdf_path, "wb") as f:
             f.write(data)
         return rdf_path
-    except Exception:
+    except OSError as exc:
+        print(f"ERRORE: scrittura RDF fallita ({rdf_path}): {exc}", file=sys.stderr)
         return None
 
 
@@ -256,14 +257,13 @@ def main():
     with tempfile.TemporaryDirectory() as tmp_dir:
         rdf_path = download_rdf(url, tmp_dir)
         if rdf_path is None:
-            print(f"ERRORE: download fallito per {url}", file=sys.stderr)
+            print(f"ERRORE: download o scrittura falliti per {url}", file=sys.stderr)
             sys.exit(1)
 
         rows, non_empty_cols = parse_rdf_to_rows(rdf_path)
         if not rows:
             print("ERRORE: nessuna riga estratta dal RDF", file=sys.stderr)
             sys.exit(1)
-
 
         # Normalizza decimali: virgola -> punto (RDF usa . ma alcuni anni usano ,)
         for row in rows:

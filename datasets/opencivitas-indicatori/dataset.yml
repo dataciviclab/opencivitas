@@ -24,6 +24,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "Scarica i 7 CSV annuali (uno per ambito) dal portale Liferay OpenCivitas e li unisce in un unico EAV con colonna ambito"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

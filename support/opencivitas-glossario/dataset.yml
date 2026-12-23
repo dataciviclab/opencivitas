@@ -16,6 +16,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "Scarica i 7 XLSX annuali di metadati (uno per ambito) dal portale Liferay, estrae i fogli Indicatori/Determinanti/Codici e li unisce in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"

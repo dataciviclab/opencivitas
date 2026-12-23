@@ -9,7 +9,6 @@ Usage: python preprocess.py <year> <output.csv>
 """
 
 import csv
-import os
 import sys
 import tempfile
 from pathlib import Path
@@ -92,12 +91,12 @@ AMBITI = [
 
 
 def read_csv(path):
-    """Legge il CSV provando UTF-8, fallback Latin-1."""
-    for enc in ["utf-8-sig", "latin-1", "iso-8859-1"]:
+    """Legge il CSV provando UTF-8 con BOM, poi fallback Latin-1."""
+    for enc in ("utf-8-sig", "latin-1"):
         try:
             with open(path, encoding=enc) as f:
                 return list(csv.DictReader(f, delimiter=";"))
-        except (UnicodeDecodeError, UnicodeError):
+        except UnicodeDecodeError:
             continue
     return []
 
@@ -124,14 +123,13 @@ def main():
         for sigla, ambito_nome in AMBITI:
             # CSV diretto dal portale (no ZIP)
             url = f"{PORTAL_BASE}{PORTAL[year][sigla]}"
-            csv_path = os.path.join(tmp_dir, f"{sigla}.csv")
+            csv_path = Path(tmp_dir) / f"{sigla}.csv"
             try:
                 data = download(url, timeout=60)
             except RuntimeError:
                 print(f"  SKIP {sigla} ({ambito_nome}) — non disponibile", flush=True)
                 continue
-            with open(csv_path, "wb") as f:
-                f.write(data)
+            csv_path.write_bytes(data)
 
             rows_data = read_csv(csv_path)
             if not rows_data:

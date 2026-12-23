@@ -55,19 +55,26 @@ enti AS (
 -- Chiave = username senza lettere iniziali, tenuta solo se non ambigua.
 enti_norm AS (
   SELECT
+    username,
     regexp_replace(username, '^[A-Z]+', '') AS k,
-    denominazione, provincia, regione, regione_istat_cod
+    denominazione, provincia, regione, regione_istat_cod,
+    codice_istat, codice_catastale, sigla_provincia, join_comuni_master_ok
   FROM enti
   WHERE username NOT LIKE 'ZZ999%'
   QUALIFY count(*) OVER (PARTITION BY regexp_replace(username, '^[A-Z]+', '')) = 1
 )
 SELECT
   {year} AS anno,
-  p.username,
+  COALESCE(e.username, en.username, p.username) AS username,
+  p.username AS username_fonte,
   COALESCE(e.denominazione, en.denominazione) AS comune,
   COALESCE(e.provincia, en.provincia) AS provincia,
   COALESCE(e.regione, en.regione) AS regione,
   COALESCE(e.regione_istat_cod, en.regione_istat_cod) AS regione_istat_cod,
+  COALESCE(e.codice_istat, en.codice_istat) AS codice_istat,
+  COALESCE(e.codice_catastale, en.codice_catastale) AS codice_catastale,
+  COALESCE(e.sigla_provincia, en.sigla_provincia) AS sigla_provincia,
+  COALESCE(e.join_comuni_master_ok, en.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
   -- Spesa standard vs storica
   p.spesa_standard,
   p.spesa_standard_procapite,
@@ -113,11 +120,12 @@ SELECT
     ELSE 'comune'
   END AS livello_territoriale,
   -- Join quality
-  (e.username IS NOT NULL OR en.k IS NOT NULL) AS join_enti_ok
+  (e.username IS NOT NULL OR en.username IS NOT NULL) AS join_enti_ok
 FROM parsed p
 LEFT JOIN enti e ON p.username = e.username
 LEFT JOIN enti_norm en
   ON e.username IS NULL
+  AND regexp_matches(p.username, '^[0-9]{3}SIF')
   AND regexp_replace(p.username, '^[A-Z]+', '') = en.k
 WHERE p.username IS NOT NULL
 ORDER BY regione, provincia, comune

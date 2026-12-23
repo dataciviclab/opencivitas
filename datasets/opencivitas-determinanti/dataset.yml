@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_determinanti"
+  description: "Spesa standard e storica, indicatori di performance e determinanti demografiche dei comuni delle Regioni a Statuto Ordinario, 2017-2023."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, determinanti, spesa-standard, performance]
   category: finanza-pubblica
@@ -20,6 +21,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: format_parse
+      reason: "Scarica l'RDF XML annuale dal portale Liferay OpenCivitas (URL con UUID) e lo converte in CSV wide con colonne canoniche"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"
@@ -36,11 +39,14 @@ clean:
     header: true
   required_columns:
     - username
+    - username_fonte
     - comune
     - spesa_standard_procapite
     - spesa_storica_procapite
     - livello_servizi
     - livello_spesa
+    - codice_istat
+    - join_comuni_master_ok
     - join_enti_ok
     - livello_territoriale
   validate:
@@ -54,16 +60,27 @@ mart:
   tables:
     - name: "mart_determinanti"
       sql: "sql/mart_determinanti.sql"
+    - name: "mart_determinanti_serie"
+      sql: "sql/mart_determinanti_serie.sql"
+    - name: "mart_determinanti_regioni"
+      sql: "sql/mart_determinanti_regioni.sql"
   required_tables:
     - "mart_determinanti"
+    - "mart_determinanti_serie"
+    - "mart_determinanti_regioni"
   validate:
     table_rules:
       mart_determinanti:
         min_rows: 5000
+        primary_key:
+          - "username"
+          - "anno"
         required_columns:
           - "username"
           - "comune"
           - "regione"
+          - "codice_istat"
+          - "join_comuni_master_ok"
           - "popolazione"
           - "spesa_standard_procapite"
           - "spesa_storica_procapite"
@@ -73,6 +90,33 @@ mart:
           - "fascia_popolazione"
         not_null:
           - "username"
+      mart_determinanti_serie:
+        min_rows: 1
+        primary_key:
+          - "anno"
+        required_columns:
+          - "anno"
+          - "n_comuni"
+          - "spesa_standard_procapite_mediana"
+          - "spesa_storica_procapite_mediana"
+          - "quota_non_valutabile"
+        not_null:
+          - "anno"
+      mart_determinanti_regioni:
+        min_rows: 15
+        primary_key:
+          - "anno"
+          - "regione"
+        required_columns:
+          - "anno"
+          - "regione"
+          - "n_comuni"
+          - "spesa_standard_procapite_mediana"
+          - "spesa_storica_procapite_mediana"
+          - "quota_non_valutabile"
+        not_null:
+          - "anno"
+          - "regione"
 
 validation:
   fail_on_error: true

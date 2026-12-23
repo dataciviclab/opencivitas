@@ -31,34 +31,52 @@ clean.sql
   → LEFT JOIN glossario su (codice_indicatore, anno, ambito)
   
 mart_comuni
-  → unisce i vecchi mart.sql (join comuni_master) + mart_benchmark
-  → aggiunge codice_istat + benchmark (media nazionale/regionale, percentile, fascia)
+  → pivot comuni × anno, geografia da anagrafica 2025, benchmark e fasce popolazione
+  → include join_enti_ok (false per comuni non presenti nell'anagrafica 2025)
+  → codice_istat, codice_catastale, sigla_provincia da lookup comuni_master
+    (snapshot 2026, nullable) con join_comuni_master_ok
 
-mart_sintesi
-  → ex mart_sintesi_territoriale (rinominato)
-  → statistiche per provincia/regione/nazionale
+mart_indicatori
+  → statistiche per anno × ambito × indicatore sui soli comuni
+  → filtro livello_territoriale = 'comune' (niente regioni/ITALIA/aree)
 
-mart_trend (opzionale)
-  → CAGR indicatori su 6 anni (glob multi-anno)
+mart_indicatori_core_serie
+  → serie annuale dei tre indicatori core del brief 2023 (raccolta differenziata,
+    spazi scolastici, servizi sociali), solo comuni con join_enti_ok
+  → n_comuni, copertura_pct, media, mediana
+
+mart_indicatori_core_regioni
+  → sintesi regionale dei tre indicatori core, stesso perimetro join_enti_ok
+  → n_comuni, copertura_pct, media, mediana
 ```
 
 ## Support dataset
 
 | Nome | Ruolo | Note |
 |---|---|---|
-| `opencivitas_fsc_enti_rso` | Anagrafica enti | username → denominazione/regione |
-| `opencivitas_glossario` | Dizionario | 3 fogli: IND + DET + COD |
-| `comuni_master` | Golden record | codice_istat, catastale |
+| `opencivitas_fsc_enti_rso` | Anagrafica enti 2025 | username → denominazione/provincia/regione; include 16 righe aggregate `ZZ999` |
+| `opencivitas_glossario` | Dizionario | 3 fogli per anno: IND + DET + COD; dal 23/12/2026 include anche il metadato 2018 `servizi_totali` |
 
 ## Qualità
 
-- Drop 10-12%: valori testuali attesi (descrizioni, codici anomalia)
-- Enti riconosciuti: 99,8%
-- Glossario coperto: ~100% (dal 23/12/2026 anche `servizi_totali` 2018: metadato recuperato dal portale)
-- Match ISTAT: 95-98% (crescente da 2017 a 2023, media ~96,5%)
+- Drop 9-14%: valori testuali/vuoti attesi nella fonte
+- Enti con geografia: 6.511 nel 2017, 6.557 nel 2023 (`join_enti_ok=false` per i comuni non presenti nell'anagrafica 2025)
+- Glossario coperto: ~100% (il metadato 2018 `servizi_totali` è stato recuperato dal portale; `join_metadati_ok=false` 2018 → 0 dopo il rebuild)
 - Duplicati: 0 (sulla chiave username+anno+ambito+indicatore)
 - Righe aggregate (regioni/ITALIA) presenti nella fonte: marchiate nel clean con
-  `livello_territoriale`, **escluse da `mart_comuni`** (`= 'comune'`)
+  `livello_territoriale`; `mart_comuni` e i mart Explorer usano solo `comune`
+- `mart_comuni` conserva anche i comuni non agganciati all'anagrafica 2025:
+  chi legge il mart deve filtrare `join_enti_ok = true` se serve la geografia
+- `codice_istat` comunale: esposto in clean/mart dal lookup `comuni_master` (snapshot 2026) tramite `opencivitas_fsc_enti_rso`; nullable con `join_comuni_master_ok` (6.554/6.557 comuni nel 2025; fuori `CASTEGNERO`, `LIRIO`, `NANTO`). Resta nullo per i comuni non agganciati all'anagrafica 2025; non usarlo come chiave obbligatoria né per join esterni senza gestire i NULL
+
+## Limiti serie in `mart_comuni`
+
+Metriche derivate dal pivot di indicatori con discontinuità nella fonte; non usarle in serie storiche senza caveat:
+
+- `nido_mq_per_utente` (`SUPERF_TOT_C`): 2017 mediana 0 e 2018 solo 0/NaN (4.391 valori, tutti zeri); confrontabile solo dal 2019.
+- `bambini0_2_pct` (`IND_POP02_SU_POPTOT_PCT`): valori 2017–2021 ~0,18% con molti zeri, 2022–2023 ~1,85% senza zeri (cambio di scala/definizione nella fonte).
+- `dipendenti_per1000ab` (`DIPENDENTI_X1000AB`, ambito amministrazione): mediana 2,64 nel 2021 → 1,92 nel 2022 e zeri 141 → 1.899 (discontinuità nella fonte).
+- `rifiuti_kg_proab`: nel 2018 il codice fonte è `RIFIUTI_URBANI_2018_P_KG` (recuperato dal pivot); valori coerenti con 2017 e 2019.
 
 ## Placeholder toolkit
 

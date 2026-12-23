@@ -2,8 +2,9 @@
 --
 -- Input: clean_input (una riga per comune × anno × indicatore)
 -- Output: una riga per comune × anno con:
---   - 15 indicatori core pivottati da EAV a wide
+--   - indicatori core pivottati da EAV a wide (14 colonne, 13 conteggiate in copertura)
 --   - Geografia da enti-rso
+--   - join_enti_ok (False per comuni non presenti nell'anagrafica 2025)
 --   - Percentili e fasce per le metriche chiave
 
 WITH pivotted AS (
@@ -12,7 +13,7 @@ WITH pivotted AS (
         anno,
         -- Performance: rifiuti
         MAX(CASE WHEN indicatore LIKE 'RACC_DIFFER_PERC%' THEN valore_num END) AS raccolta_differenziata_pct,
-        MAX(CASE WHEN indicatore LIKE 'RIFIUTI_URBANI_P_KG%' THEN valore_num END) AS rifiuti_kg_proab,
+        MAX(CASE WHEN indicatore LIKE 'RIFIUTI_URBANI%P_KG%' THEN valore_num END) AS rifiuti_kg_proab,
         -- Performance: istruzione
         MAX(CASE WHEN indicatore LIKE 'M_REFEZIONE_PERC%' THEN valore_num END) AS mensa_scolastica_pct,
         MAX(CASE WHEN indicatore LIKE 'M_SPAZI_TOT_P%' THEN valore_num END) AS mq_scuole_per_ab,
@@ -46,7 +47,12 @@ with_geo AS (
         e.provincia,
         e.regione,
         e.regione_istat_cod,
-        f.popolazione
+        e.codice_istat,
+        e.codice_catastale,
+        e.sigla_provincia,
+        COALESCE(e.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
+        f.popolazione,
+        e.username IS NOT NULL AS join_enti_ok
     FROM pivotted p
     LEFT JOIN read_parquet('{support.opencivitas_fsc_enti_rso.mart}') e
         ON p.username = e.username
@@ -99,5 +105,4 @@ SELECT
         THEN ROUND((raccolta_differenziata_pct - media_naz_raccolta) / media_naz_raccolta * 100, 1)
     END AS delta_raccolta_vs_media_naz
 FROM with_benchmark
-WHERE comune IS NOT NULL
 ORDER BY regione, provincia, comune, anno

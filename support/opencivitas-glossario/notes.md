@@ -43,5 +43,9 @@ il portale nuovo parte dal 2017.)
   - colonne italiane (`Codice Indicatore`, `Descrizione`, `Tipo di indicatore`,
     `Funzione`, `Var Ord`) — il preprocess le mappa via `_pick` accanto al
     vecchio schema `VAR_IND_*`
+- 2023 descrizioni mancanti: 38 codici (56 righe) hanno `Descrizione` vuota nella
+  fonte. Le righe restano nel glossario con `descrizione` NULL (non più `'nan'`),
+  così `codice_indicatore`/`tipo` continuano a essere agganciabili; la validazione
+  clean non richiede più `descrizione` non nulla.
 - I determinanti (DET) e i codici (COD) variano per anno
 - Il candidate referenzia il mart via `{root}/data/mart/opencivitas_glossario/{year}/mart_metadati.parquet`

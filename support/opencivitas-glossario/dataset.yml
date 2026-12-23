@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_glossario"
+  description: "Glossario degli indicatori e dei determinanti OpenCivitas per anno e ambito, 2017-2023."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, glossario]
   category: finanza-pubblica
@@ -15,6 +16,8 @@ raw:
   output_policy: overwrite
   sources:
     - type: script
+      purpose: multi_source_union
+      reason: "Scarica i 7 XLSX annuali di metadati (uno per ambito) dal portale Liferay, estrae i fogli Indicatori/Determinanti/Codici e li unisce in un CSV unico"
       args:
         command: "python preprocess.py {year} raw_input.csv"
         output: "raw_input.csv"
@@ -45,7 +48,6 @@ clean:
       - ambito
     not_null:
       - "codice_indicatore"
-      - "descrizione"
 
 mart:
   tables:
@@ -57,6 +59,20 @@ mart:
     table_rules:
       mart_metadati:
         min_rows: 100
+        primary_key:
+          - "codice_indicatore"
+          - "anno"
+          - "ambito"
+        required_columns:
+          - "codice_indicatore"
+          - "descrizione"
+          - "tipo"
+          - "anno"
+          - "ambito"
+        not_null:
+          - "codice_indicatore"
+          - "anno"
+          - "ambito"
 
 validation:
   fail_on_error: true

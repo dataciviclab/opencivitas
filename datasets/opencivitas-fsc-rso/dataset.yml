@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_fsc_rso"
+  description: "Fondo di Solidarietà Comunale per i comuni delle Regioni a Statuto Ordinario: popolazione, capacità fiscale, fondo perequativo e dotazione finale, 2017-2026."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, fsc]
   category: finanza-pubblica
@@ -68,6 +69,8 @@ clean:
     - provincia
     - regione
     - regione_istat_cod
+    - codice_istat
+    - join_comuni_master_ok
     - popolazione
     - capacita_fiscale
     - fondo_perequativo
@@ -90,8 +93,14 @@ mart:
   tables:
     - name: "mart_compose_comuni"
       sql: "sql/mart_compose.sql"
+    - name: "mart_fsc_serie"
+      sql: "sql/mart_fsc_serie.sql"
+    - name: "mart_fsc_regioni"
+      sql: "sql/mart_fsc_regioni.sql"
   required_tables:
     - "mart_compose_comuni"
+    - "mart_fsc_serie"
+    - "mart_fsc_regioni"
   validate:
     table_rules:
       mart_compose_comuni:
@@ -102,6 +111,8 @@ mart:
         required_columns:
           - "username"
           - "comune"
+          - "codice_istat"
+          - "join_comuni_master_ok"
           - "popolazione"
           - "capacita_fiscale"
           - "fondo_perequativo"
@@ -113,6 +124,44 @@ mart:
           - "username"
           - "popolazione"
           - "join_enti_ok"
+      mart_fsc_serie:
+        min_rows: 1
+        primary_key:
+          - "anno"
+        required_columns:
+          - "anno"
+          - "neutralizzazione_rifiuti"
+          - "roma_esclusa"
+          - "regime_metodo"
+          - "n_comuni"
+          - "popolazione"
+          - "fsc_totale"
+          - "fsc_procapite"
+          - "capacita_fiscale_procapite"
+          - "fondo_perequativo_procapite"
+          - "quota_contribuenti_netti"
+        not_null:
+          - "anno"
+          - "n_comuni"
+      mart_fsc_regioni:
+        min_rows: 15
+        primary_key:
+          - "anno"
+          - "regione"
+        required_columns:
+          - "anno"
+          - "regione"
+          - "neutralizzazione_rifiuti"
+          - "roma_esclusa"
+          - "regime_metodo"
+          - "n_comuni"
+          - "popolazione"
+          - "fsc_procapite"
+          - "capacita_fiscale_procapite"
+          - "quota_contribuenti_netti"
+        not_null:
+          - "anno"
+          - "regione"
 
 validation:
   fail_on_error: true

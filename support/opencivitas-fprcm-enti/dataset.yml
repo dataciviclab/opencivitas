@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_fprcm_enti"
+  description: "Anagrafica enti FPRCM 2026: province, città metropolitane e province montane delle Regioni a Statuto Ordinario."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, fprcm, enti, province]
   category: finanza-pubblica
@@ -54,7 +55,17 @@ mart:
     table_rules:
       mart_enti:
         min_rows: 80
-        primary_key: username
+        primary_key:
+          - "username"
+        required_columns:
+          - "username"
+          - "denominazione"
+          - "tipologia_ente"
+          - "provincia"
+          - "regione"
+        not_null:
+          - "username"
+          - "denominazione"
 
 validation:
   fail_on_error: true

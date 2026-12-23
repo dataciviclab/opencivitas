@@ -45,6 +45,10 @@ SELECT
   e.provincia,
   e.regione,
   e.regione_istat_cod,
+  e.codice_istat,
+  e.codice_catastale,
+  e.sigla_provincia,
+  COALESCE(e.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
   -- Livello territoriale: la fonte include righe aggregate (regioni, ITALIA)
   -- mescolate ai comuni. Le marchiamo per non sommarle per errore.
   CASE
@@ -54,7 +58,7 @@ SELECT
     ELSE 'comune'
   END AS livello_territoriale,
   e.denominazione IS NOT NULL AS join_enti_ok,
-  m.descrizione IS NOT NULL AS join_metadati_ok
+  m.codice_indicatore IS NOT NULL AS join_metadati_ok
 FROM parsed p
 LEFT JOIN enti e ON p.username = e.username
 LEFT JOIN metadati m ON p.indicatore = m.codice_indicatore

@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_fsc_enti_rso"
+  description: "Anagrafica enti FSC 2025: username, denominazione, provincia e regione dei comuni e degli aggregati regionali/nazionali."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, fsc, enti]
   category: finanza-pubblica
@@ -25,6 +26,19 @@ raw:
         filename: "Metadati_Enti_FSC_2025.xlsx"
       primary: true
 
+# Lookup esterno per codice ISTAT/catastale. comuni_master è uno snapshot 2026
+# (dataset-incubator): il match è best-effort su nome normalizzato + provincia,
+# con fallback su username (sigla provincia + ultime 3 cifre). I comuni assenti
+# (fusioni/soppressioni, varianti di nome) restano con codice_istat NULL e
+# join_comuni_master_ok = false: non è una chiave obbligatoria.
+support:
+  - name: comuni_master
+    type: external
+    repo: dataset-incubator
+    slug: comuni_master
+    layer: clean
+    years: [2026]
+
 clean:
   sql: "sql/clean.sql"
   read:
@@ -39,12 +53,15 @@ clean:
     - provincia
     - regione
     - regione_istat_cod
+    - codice_istat
+    - join_comuni_master_ok
   validate:
     min_rows: 1000
     primary_key: username
     not_null:
       - "username"
       - "denominazione"
+      - "join_comuni_master_ok"
 
 mart:
   tables:
@@ -56,7 +73,19 @@ mart:
     table_rules:
       mart_enti:
         min_rows: 1000
-        primary_key: username
+        primary_key:
+          - "username"
+        required_columns:
+          - "username"
+          - "denominazione"
+          - "regione"
+          - "regione_istat_cod"
+          - "codice_istat"
+          - "join_comuni_master_ok"
+        not_null:
+          - "username"
+          - "denominazione"
+          - "join_comuni_master_ok"
 
 validation:
   fail_on_error: true

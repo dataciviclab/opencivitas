@@ -31,15 +31,12 @@ il portale nuovo parte dal 2017.)
 - Mappa esplicita `PORTAL` anno → {ambito: "nome/uuid"} nel preprocess: i
   suffissi variano tra anni (es. TOT 2019 `_2`, TOT 2022 `_1`) e non sono
   ricostruibili da una regola unica.
-- **2018 TOT non disponibile**: la pagina `servizi_totali` 2018 del portale
-  pubblica come metadato il file `2018_Metadati_Ind_FC50ISTRUZ_1.xlsx`
-  (**ambito istruzione**) — link non pertinente — e non il proprio
-  (`…FC50TOT_1`), che non esiste nemmeno su Wayback. In `KNOWN_MISSING` →
-  skip con warning. Impatto: mancano 114 voci `servizi_totali` del 2018 → nel dataset
-  `opencivitas_indicatori` le **573.728 righe `servizi_totali` 2018** restano
-  senza descrizione (`join_metadati_ok=False`). 75 degli 87 indicatori TOT 2018
-  esistono nel glossario sotto altri ambiti, ma il join è su
-  `(codice, anno, ambito)` e non li recupera.
+- **2018 TOT**: il 23/12/2026 è stato verificato che il portale pubblica ora il
+  metadato `2018_Metadati_Ind_FC50TOT_1.xlsx` (prima assente o non linkato).
+  È stato aggiunto a `PORTAL[2018]["TOT"]`; copre gli 87 codici e le 573.728
+  righe `servizi_totali` 2018 che prima restavano senza descrizione. Per gli
+  anni precedenti il file può essere cambiato nel tempo: verificare l'inventario
+  SO (`catalog_inventory`) prima di aggiornare gli UUID.
 - 2023: XLSX dal portale con naming nuovo e sigle estese; **fogli e colonne
   diversi** dal 2022:
   - fogli `Indicatori_FC90_*` / `Det_FC90_*` (prefisso abbreviato) / `Codici_FC90_*`

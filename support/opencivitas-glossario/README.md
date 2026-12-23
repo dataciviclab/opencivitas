@@ -25,4 +25,5 @@ mart.sql → pass-through (select * from clean_input)
 
 2017, 2018, 2019, 2021, 2022, 2023 — ogni anno produce il suo mart.
 (2020 assente: solo FSC, nessun indicatore pubblicato. 2015-2016 fuori copertura: il portale parte dal 2017.)
+Dal 23/12/2026 è incluso anche il metadato `2018_Metadati_Ind_FC50TOT_1.xlsx` per l'ambito `servizi_totali` 2018.
 Il candidate principale referenzia il mart con `{root}/data/mart/opencivitas_glossario/{year}/mart_metadati.parquet`.

@@ -44,7 +44,10 @@ Benchmarking comuni: spesa standard vs storica, performance, quadrante.
 | comune | VARCHAR | Nome comune |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
+| regione_istat_cod | INTEGER | Codice ISTAT regione |
 | codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| codice_catastale | VARCHAR | Codice catastale (nullable) da `comuni_master` |
+| sigla_provincia | VARCHAR | Sigla provincia (nullable) da `comuni_master` |
 | join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | popolazione | FLOAT | Popolazione derivata da `spesa_standard / spesa_standard_procapite` (non usare per mischiarla con la popolazione FSC) |
 | spesa_standard_procapite | FLOAT | Spesa standard pro-capite |
@@ -66,13 +69,19 @@ FSC (Fondo di Solidarieta Comunale) multi-anno.
 | username | VARCHAR | Codice ente Sogei (chiave con `anno`) |
 | comune | VARCHAR | Nome comune |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
+| regione | VARCHAR | Nome regione |
+| regione_istat_cod | INTEGER | Codice ISTAT regione |
 | anno | INTEGER | Anno di riferimento (2019 assente; 2026 con Roma Capitale esclusa dal riparto standard) |
 | codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| codice_catastale | VARCHAR | Codice catastale (nullable) da `comuni_master` |
+| sigla_provincia | VARCHAR | Sigla provincia (nullable) da `comuni_master` |
 | join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | popolazione | FLOAT | Popolazione FSC |
 | capacita_fiscale | FLOAT | Capacita fiscale |
 | fondo_perequativo | FLOAT | Fondo perequativo |
 | dotazione_finale_fsc | FLOAT | Dotazione Finanziaria FSC |
+| imu_tasi_standard | FLOAT | IMU/TASI standard |
+| totale_risorse_storiche | FLOAT | Totale risorse storiche |
 | capacita_fiscale_procapite | FLOAT | Capacita fiscale pro-capite |
 | fondo_perequativo_procapite | FLOAT | Fondo perequativo pro-capite |
 | dotazione_finale_fsc_procapite | FLOAT | Dotazione FSC pro-capite |
@@ -99,7 +108,10 @@ Indicatori di servizio multi-ambito, formato EAV.
 | denominazione | VARCHAR | Nome ente |
 | provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
+| regione_istat_cod | INTEGER | Codice ISTAT regione |
 | codice_istat | VARCHAR | Codice ISTAT comune (nullable) |
+| codice_catastale | VARCHAR | Codice catastale (nullable) da `comuni_master` |
+| sigla_provincia | VARCHAR | Sigla provincia (nullable) da `comuni_master` |
 | join_comuni_master_ok | BOOLEAN | TRUE se `codice_istat` è agganciato a `comuni_master` |
 | join_enti_ok | BOOLEAN | True se la geografia è stata agganciata all'anagrafica enti |
 | join_metadati_ok | BOOLEAN | True se l'indicatore ha una voce nel glossario per lo stesso anno/ambito |
@@ -150,6 +162,12 @@ Fondo di perequazione delle province, città metropolitane e province montane RS
 | popolazione | FLOAT | Popolazione |
 | capacita_fiscale | FLOAT | Capacità fiscale |
 | fabbisogni_standard | FLOAT | Fabbisogni standard |
+| contributo_fondamentali_prov | FLOAT | Contributo per funzioni fondamentali delle province |
+| totale_contributi_fondi_correnti | FLOAT | Totale contributi e fondi correnti |
+| join_enti_ok | BOOLEAN | True se l'ente è agganciato all'anagrafica |
+| capacita_fiscale_procapite | FLOAT | Capacità fiscale pro-capite (derivata, nel mart) |
+| fabbisogni_standard_procapite | FLOAT | Fabbisogni standard pro-capite (derivata, nel mart) |
+| contributo_fondamentali_procapite | FLOAT | Contributo funzioni fondamentali pro-capite (derivata, nel mart) |
 
 ## Mart per schede Explorer
 

@@ -33,7 +33,8 @@ clean.sql
 mart_comuni
   → pivot comuni × anno, geografia da anagrafica 2025, benchmark e fasce popolazione
   → include join_enti_ok (false per comuni non presenti nell'anagrafica 2025)
-  → nessun codice_istat: al momento non esiste un master comunale ISTAT nel repo
+  → codice_istat, codice_catastale, sigla_provincia da lookup comuni_master
+    (snapshot 2026, nullable) con join_comuni_master_ok
 
 mart_indicatori
   → statistiche per anno × ambito × indicatore sui soli comuni
@@ -66,7 +67,7 @@ mart_indicatori_core_regioni
   `livello_territoriale`; `mart_comuni` e i mart Explorer usano solo `comune`
 - `mart_comuni` conserva anche i comuni non agganciati all'anagrafica 2025:
   chi legge il mart deve filtrare `join_enti_ok = true` se serve la geografia
-- Niente `codice_istat` comunale nelle mappe: vedi `opencivitas_fsc_enti_rso` (lookup `comuni_master`, nullable con flag)
+- `codice_istat` comunale: esposto in clean/mart dal lookup `comuni_master` (snapshot 2026) tramite `opencivitas_fsc_enti_rso`; nullable con `join_comuni_master_ok` (6.554/6.557 comuni nel 2025; fuori `CASTEGNERO`, `LIRIO`, `NANTO`). Resta nullo per i comuni non agganciati all'anagrafica 2025; non usarlo come chiave obbligatoria né per join esterni senza gestire i NULL
 
 ## Limiti serie in `mart_comuni`
 

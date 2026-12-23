@@ -20,7 +20,7 @@ Il brief analizza i **6.553 comuni** delle 15 Regioni a Statuto Ordinario (RSO) 
 | **Periodo finanza** | 2017 — 2026 (2019 assente; 2026 separato per l’esclusione di Roma Capitale dal riparto standard) |
 | **Periodo indicatori** | 2017 — 2023 (2020 assente) |
 | **Ambiti indicatori** | 7 (Rifiuti, Istruzione, Sociale, Viabilità, Amministrazione, ...) |
-| **Dataset** | 4 principali + 3 support; 8 mart |
+| **Dataset** | 4 principali + 3 support; 16 mart |
 | **Fonti** | OpenCivitas / Sogei |
 
 ## Esempi di domande

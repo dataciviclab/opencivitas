@@ -26,8 +26,8 @@ Documento di supporto al [brief 2023](brief-2023.md). Descrive perimetro, fonti,
 | `mart_comuni` indicatori 2023 | 6.557 comuni | 6.553 comuni FSC con geografia + 4 comuni presenti in indicatori/support ma assenti nella partizione FSC 2023: Setteville, Uggiate con Ronago, Santa Caterina d’Este, Sovizzo |
 | `mart_determinanti` 2023 | 6.557 comuni | stessa dimensione del mart indicatori |
 | FSC × indicatori | 6.553 | tutti i 6.553 comuni FSC con geografia; i 9 FSC senza geografia non hanno riga indicatori |
-| FSC × determinanti | 6.451 | 102 comuni FSC con geografia non sono nel mart determinanti; 91 hanno stesso nome e regione ma username diverso (es. `NA001SIF11MT` vs `001SIF11MT`); 11 non agganciabili per nome |
-| Triplo join | 6.451 | coincide con FSC × determinanti: i 6.451 hanno tutti anche indicatori |
+| FSC × determinanti | 6.542 | 11 comuni FSC con geografia non sono nel mart determinanti (non recuperabili per nome); dopo la normalizzazione dello `username` canonico i 91 casi con username troncato (`NA001SIF11MT` vs `001SIF11MT`) sono agganciati |
+| Triplo join | 6.542 | coincide con FSC × determinanti: i 6.542 hanno tutti anche indicatori |
 
 Query di riproduzione: `scripts/brief-2023-probe.py` (sezione `counts_2023`).
 
@@ -55,7 +55,7 @@ Query di riproduzione: `scripts/brief-2023-probe.py` (sezione `counts_2023`).
 
 Non è una percentuale di FSC finanziata dalla perequazione e non va usato come tale.
 
-- 2023, comuni con geografia: `FONDO_PEREQUATIVO` somma **1,091 mld €**; `DOTAZIONE_FINALE_FSC` somma **6,298 mld €** (17,3%): non è il 45,5% della funzione perequativa citato dal glossario OpenCivitas per il 2023 [V].
+- 2023, comuni con geografia (6.553): `FONDO_PEREQUATIVO` somma **1,090 mld €**; `DOTAZIONE_FINALE_FSC` somma **6,294 mld €** (17,3%): non è il 45,5% della funzione perequativa citato dal glossario OpenCivitas per il 2023 [V].
 - Distribuzione del rapporto pro comune 2023 (n=6.553): **379** hanno denominatore negativo; **375 di questi** hanno rapporto >1; **697** in totale hanno rapporto >1; **1.577** hanno rapporto negativo; min −196,08, mediana 0,42, p95 1,81, max 290,69 [V].
 - Metadati ufficiali FSC 2023 (OpenCivitas, `2023_Metadati_FSC_1_2023.xlsx`): `FONDO_PEREQUATIVO F = D - E` (Fabbisogno standard − Capacità fiscale); `FONDO_FSC_STORICO H = C*(1-G)`; `FONDO_FSC_STANDARD I = F*G`; `DOTAZIONE_NETTA_FSC T = H+I+J+K+L+M+N+O+P+Q+R+S`; `DOTAZIONE_FINALE_FSC V = T + U` dove `U = QUOTA_DI_ALIMENTAZIONE` [V].
 - **Decisione:** il brief non cita il rapporto; usa separatamente `fondo_perequativo` (negativo = contribuente netto), `dotazione_finale_fsc` e la quota di comuni con fondo perequativo negativo.

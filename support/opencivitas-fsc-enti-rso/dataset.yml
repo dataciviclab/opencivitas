@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_fsc_enti_rso"
+  description: "Anagrafica enti FSC 2025: username, denominazione, provincia e regione dei comuni e degli aggregati regionali/nazionali."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, fsc, enti]
   category: finanza-pubblica
@@ -56,7 +57,16 @@ mart:
     table_rules:
       mart_enti:
         min_rows: 1000
-        primary_key: username
+        primary_key:
+          - "username"
+        required_columns:
+          - "username"
+          - "denominazione"
+          - "regione"
+          - "regione_istat_cod"
+        not_null:
+          - "username"
+          - "denominazione"
 
 validation:
   fail_on_error: true

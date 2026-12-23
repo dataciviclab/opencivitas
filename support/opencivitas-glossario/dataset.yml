@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_glossario"
+  description: "Glossario degli indicatori e dei determinanti OpenCivitas per anno e ambito, 2017-2023."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, glossario]
   category: finanza-pubblica
@@ -57,6 +58,20 @@ mart:
     table_rules:
       mart_metadati:
         min_rows: 100
+        primary_key:
+          - "codice_indicatore"
+          - "anno"
+          - "ambito"
+        required_columns:
+          - "codice_indicatore"
+          - "descrizione"
+          - "tipo"
+          - "anno"
+          - "ambito"
+        not_null:
+          - "codice_indicatore"
+          - "anno"
+          - "ambito"
 
 validation:
   fail_on_error: true

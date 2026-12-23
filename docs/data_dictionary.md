@@ -6,11 +6,13 @@ Anagrafica enti. Un record per ente.
 
 | Colonna | Tipo | Descrizione |
 |---------|------|-------------|
-| username | VARCHAR | Codice ente (chiave primaria) |
+| username | VARCHAR | Codice ente Sogei (chiave primaria) |
 | denominazione | VARCHAR | Nome dell'ente |
-| provincia | VARCHAR | Sigla provincia |
+| provincia | VARCHAR | Codice provincia a 3 cifre (es. `012`), non la sigla |
 | regione | VARCHAR | Nome regione |
-| regione_istat_cod | VARCHAR | Codice ISTAT regione |
+| regione_istat_cod | INTEGER | Codice ISTAT regione; può essere `NULL` o `0` per righe aggregate o anomalie della fonte |
+
+Nota: l'anagrafica 2025 include 16 righe aggregate (`ZZ999REG*` e `ZZ999ITA*`) e 6 comuni con `regione_istat_cod=0` nel file sorgente. Per i comuni usare `username NOT LIKE 'ZZ999%'`.
 
 ## opencivitas_glossario (support)
 
@@ -32,17 +34,21 @@ Benchmarking comuni: spesa standard vs storica, performance, quadrante.
 
 | Colonna | Tipo | Descrizione |
 |---------|------|-------------|
-| username | VARCHAR | Codice ente |
+| username | VARCHAR | Codice ente canonico (per gli username troncati coincide con l'anagrafica enti quando il fallback è univoco) |
+| username_fonte | VARCHAR | Username originale del file RDF (può essere troncato senza prefisso provincia) |
 | comune | VARCHAR | Nome comune |
+| provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
-| popolazione | FLOAT | Popolazione reale (calcolata) |
+| popolazione | FLOAT | Popolazione derivata da `spesa_standard / spesa_standard_procapite` (non usare per mischiarla con la popolazione FSC) |
 | spesa_standard_procapite | FLOAT | Spesa standard pro-capite |
 | spesa_storica_procapite | FLOAT | Spesa storica pro-capite |
 | livello_servizi | FLOAT | Indice livello servizi |
 | livello_spesa | FLOAT | Indice livello spesa |
-| quadrante | VARCHAR | A (alto servizio, bassa spesa) / B / C / D |
-| fascia_popolazione | VARCHAR | Fascia demografica |
+| quadrante | VARCHAR | `spesa_su_servizi_su` / `spesa_su_servizi_giu` / `spesa_giu_servizi_giu` / `spesa_giu_servizi_su` / `non_valutabile` |
+| fascia_popolazione | VARCHAR | Fascia demografica calcolata sulla popolazione derivata |
+| det_* / idx_* | FLOAT | Indici di contesto/determinanti, non valori assoluti; `det_densita` e `det_immobili` sono nulli nel 2017-2019 perché vuoti nel raw |
 | livello_territoriale | VARCHAR | `comune` / `regione` / `nazionale` / `altro` — solo nel **clean**; il mart è solo comuni |
+| join_enti_ok | BOOLEAN | True se la geografia è stata agganciata all'anagrafica enti |
 
 ## opencivitas_fsc_rso
 
@@ -50,17 +56,21 @@ FSC (Fondo di Solidarieta Comunale) multi-anno.
 
 | Colonna | Tipo | Descrizione |
 |---------|------|-------------|
-| username | VARCHAR | Codice ente |
+| username | VARCHAR | Codice ente Sogei (chiave con `anno`) |
 | comune | VARCHAR | Nome comune |
-| anno | INTEGER | Anno di riferimento |
-| popolazione | FLOAT | Popolazione |
+| provincia | VARCHAR | Codice provincia a 3 cifre |
+| anno | INTEGER | Anno di riferimento (2019 assente; 2026 con Roma Capitale esclusa dal riparto standard) |
+| popolazione | FLOAT | Popolazione FSC |
 | capacita_fiscale | FLOAT | Capacita fiscale |
 | fondo_perequativo | FLOAT | Fondo perequativo |
 | dotazione_finale_fsc | FLOAT | Dotazione Finanziaria FSC |
 | capacita_fiscale_procapite | FLOAT | Capacita fiscale pro-capite |
 | fondo_perequativo_procapite | FLOAT | Fondo perequativo pro-capite |
 | dotazione_finale_fsc_procapite | FLOAT | Dotazione FSC pro-capite |
+| join_enti_ok | BOOLEAN | True se la geografia è stata agganciata all'anagrafica enti |
 | livello_territoriale | VARCHAR | `comune` / `regione` / `nazionale` / `altro` — solo nel **clean**; il mart è solo comuni |
+
+Nota FSC: `FONDO_PEREQUATIVO` è segnato (negativo = contribuente netto); non usare il rapporto `fondo_perequativo / dotazione_finale_fsc` come quota (i metadati ufficiali definiscono `fondo_perequativo = fabbisogno standard − capacità fiscale` e `dotazione_finale_fsc` come somma di più componenti, incluso `QUOTA_DI_ALIMENTAZIONE`).
 
 ## opencivitas_indicatori
 
@@ -78,9 +88,13 @@ Indicatori di servizio multi-ambito, formato EAV.
 | categoria_indicatore | VARCHAR | Categoria |
 | funzione_indicatore | VARCHAR | Funzione di valutazione |
 | denominazione | VARCHAR | Nome ente |
-| provincia | VARCHAR | Sigla provincia |
+| provincia | VARCHAR | Codice provincia a 3 cifre |
 | regione | VARCHAR | Nome regione |
+| join_enti_ok | BOOLEAN | True se la geografia è stata agganciata all'anagrafica enti |
+| join_metadati_ok | BOOLEAN | True se l'indicatore ha una voce nel glossario per lo stesso anno/ambito |
 | livello_territoriale | VARCHAR | `comune` / `regione` / `nazionale` / `altro` — solo nel **clean**; il mart è solo comuni |
+
+Nota: `mart_comuni` conserva ora anche i comuni non presenti nell'anagrafica 2025 (es. 116 nel 2017), con `join_enti_ok=false` e geografia nulla; `mart_indicatori` filtra `livello_territoriale='comune'` e produce statistiche sui soli comuni.
 
 ## Livello territoriale (clean vs mart)
 
@@ -97,5 +111,40 @@ ufficiali della fonte), non sommare i mart.
 
 **Comuni senza geografia**: alcuni comuni non si agganciano all'anagrafica
 (single-year 2025) — fusioni/abolizioni, oppure username troncati nella fonte
-RDF. Nel clean/mart hanno `join_enti_ok = false`; i determinanti recuperano i
-troncati via chiave normalizzata (`049SIF11OP` → `NA049SIF11OP`).
+RDF. Nel clean/mart hanno `join_enti_ok = false`; i determinanti normalizzano lo
+username canonico per i troncati non ambigui (`049SIF11OP` → `NA049SIF11OP`) e
+conservano l'originale in `username_fonte`.
+
+## opencivitas_fprcm
+
+Fondo di perequazione delle province, città metropolitane e province montane RSO, 2022–2026.
+
+| Colonna | Tipo | Descrizione |
+|---------|------|-------------|
+| username | VARCHAR | Codice ente |
+| ente | VARCHAR | Nome ente |
+| tipologia_ente | VARCHAR | `PROVINCIA` / `CITTAMETROPOLITANA` / `PROVINCIAMONTANA` |
+| provincia | VARCHAR | Nome provincia (non codice) |
+| provincia_istat_cod | INTEGER | Codice ISTAT provincia |
+| regione | VARCHAR | Nome regione |
+| regione_istat_cod | INTEGER | Codice ISTAT regione |
+| popolazione | FLOAT | Popolazione |
+| capacita_fiscale | FLOAT | Capacità fiscale |
+| fabbisogni_standard | FLOAT | Fabbisogni standard |
+
+## Mart per schede Explorer
+
+Oltre ai mart comunali/enti, ogni dataset principale espone mart aggregati pensati per i blocchi delle schede Explorer (KPI, serie, mappe, ranking). Tutti sono generati dai soli comuni/enti con geografia (`join_enti_ok=true`), tranne dove indicato.
+
+| Mart | Granularità | Colonne principali |
+|---|---|---|
+| `opencivitas_fsc_rso__mart_fsc_serie` | anno | `n_comuni`, `popolazione`, `fsc_totale`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
+| `opencivitas_fsc_rso__mart_fsc_regioni` | anno × regione | `n_comuni`, `popolazione`, `fsc_procapite`, `capacita_fiscale_procapite`, `fondo_perequativo_procapite`, `quota_contribuenti_netti` |
+| `opencivitas_indicatori__mart_indicatori_core_serie` | anno × indicatore (`raccolta_differenziata`, `spazi_scolastici`, `servizi_sociali`) | `n_comuni`, `copertura_pct`, `media`, `mediana` |
+| `opencivitas_indicatori__mart_indicatori_core_regioni` | anno × regione × indicatore | `n_comuni`, `copertura_pct`, `media`, `mediana` |
+| `opencivitas_determinanti__mart_determinanti_serie` | anno | `n_comuni`, `spesa_standard_procapite_mediana`, `spesa_storica_procapite_mediana`, `quota_non_valutabile` |
+| `opencivitas_determinanti__mart_determinanti_regioni` | anno × regione | `n_comuni`, `spesa_standard_procapite_mediana`, `spesa_storica_procapite_mediana`, `quota_non_valutabile` |
+| `opencivitas_fprcm__mart_fprcm_serie` | anno | `n_enti`, `popolazione`, `capacita_fiscale_procapite`, `fabbisogni_standard_procapite`, `contributi_correnti_procapite` |
+| `opencivitas_fprcm__mart_fprcm_regioni` | anno × regione | `n_enti`, `popolazione`, `capacita_fiscale_procapite`, `fabbisogni_standard_procapite`, `contributi_correnti_procapite` |
+
+Le schede possono usare anche i mart esistenti per ranking e dettaglio: `mart_compose_comuni` (FSC), `mart_comuni` (indicatori), `mart_determinanti`, `mart_compose_province` (FPRCM).

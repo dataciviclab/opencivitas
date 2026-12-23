@@ -55,6 +55,7 @@ enti AS (
 -- Chiave = username senza lettere iniziali, tenuta solo se non ambigua.
 enti_norm AS (
   SELECT
+    username,
     regexp_replace(username, '^[A-Z]+', '') AS k,
     denominazione, provincia, regione, regione_istat_cod
   FROM enti
@@ -63,7 +64,8 @@ enti_norm AS (
 )
 SELECT
   {year} AS anno,
-  p.username,
+  COALESCE(e.username, en.username, p.username) AS username,
+  p.username AS username_fonte,
   COALESCE(e.denominazione, en.denominazione) AS comune,
   COALESCE(e.provincia, en.provincia) AS provincia,
   COALESCE(e.regione, en.regione) AS regione,
@@ -113,11 +115,12 @@ SELECT
     ELSE 'comune'
   END AS livello_territoriale,
   -- Join quality
-  (e.username IS NOT NULL OR en.k IS NOT NULL) AS join_enti_ok
+  (e.username IS NOT NULL OR en.username IS NOT NULL) AS join_enti_ok
 FROM parsed p
 LEFT JOIN enti e ON p.username = e.username
 LEFT JOIN enti_norm en
   ON e.username IS NULL
+  AND regexp_matches(p.username, '^[0-9]{3}SIF')
   AND regexp_replace(p.username, '^[A-Z]+', '') = en.k
 WHERE p.username IS NOT NULL
 ORDER BY regione, provincia, comune

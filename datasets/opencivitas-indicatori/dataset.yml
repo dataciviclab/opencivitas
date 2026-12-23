@@ -3,6 +3,7 @@ schema_version: 1
 
 dataset:
   name: "opencivitas_indicatori"
+  description: "Indicatori di servizio dei comuni delle Regioni a Statuto Ordinario per ambito e anno (formato EAV), con glossario e anagrafica enti, 2017-2023."
   source_id: "opencivitas"
   tags: [finanza-pubblica, opencivitas, indicatori]
   category: finanza-pubblica
@@ -75,13 +76,23 @@ mart:
       sql: "sql/mart_indicatori.sql"
     - name: "mart_comuni"
       sql: "sql/mart_comuni.sql"
+    - name: "mart_indicatori_core_serie"
+      sql: "sql/mart_indicatori_core_serie.sql"
+    - name: "mart_indicatori_core_regioni"
+      sql: "sql/mart_indicatori_core_regioni.sql"
   required_tables:
     - "mart_indicatori"
     - "mart_comuni"
+    - "mart_indicatori_core_serie"
+    - "mart_indicatori_core_regioni"
   validate:
     table_rules:
       mart_indicatori:
         min_rows: 100
+        primary_key:
+          - "anno"
+          - "ambito"
+          - "indicatore"
         required_columns:
           - "anno"
           - "ambito"
@@ -95,14 +106,51 @@ mart:
           - "indicatore"
       mart_comuni:
         min_rows: 5000
+        primary_key:
+          - "username"
+          - "anno"
         required_columns:
           - "username"
           - "anno"
           - "comune"
           - "regione"
+          - "join_enti_ok"
         not_null:
           - "username"
           - "anno"
+      mart_indicatori_core_serie:
+        min_rows: 3
+        primary_key:
+          - "anno"
+          - "indicatore"
+        required_columns:
+          - "anno"
+          - "indicatore"
+          - "n_comuni"
+          - "copertura_pct"
+          - "media"
+          - "mediana"
+        not_null:
+          - "anno"
+          - "indicatore"
+      mart_indicatori_core_regioni:
+        min_rows: 45
+        primary_key:
+          - "anno"
+          - "regione"
+          - "indicatore"
+        required_columns:
+          - "anno"
+          - "regione"
+          - "indicatore"
+          - "n_comuni"
+          - "copertura_pct"
+          - "media"
+          - "mediana"
+        not_null:
+          - "anno"
+          - "regione"
+          - "indicatore"
 
 validation:
   fail_on_error: true

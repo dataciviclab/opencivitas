@@ -1,7 +1,7 @@
 -- mart_indicatori.sql — Aggregato per anno × indicatore con statistiche
 --
--- Solo indicatori (IND), no determinanti (DET) o codici anomalia (COD).
--- Una riga per (anno, ambito, indicatore) con statistiche.
+-- Solo comuni e indicatori (IND), no determinanti (DET) o codici anomalia (COD).
+-- Una riga per (anno, ambito, indicatore) con statistiche sui soli comuni.
 
 SELECT
     anno,
@@ -18,6 +18,7 @@ SELECT
 FROM clean_input
 WHERE valore_num IS NOT NULL
   AND tipo_indicatore = 'IND'
+  AND livello_territoriale = 'comune'
 GROUP BY anno, ambito, indicatore
 ORDER BY anno, ambito, indicatore
 

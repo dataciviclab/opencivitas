@@ -87,7 +87,7 @@ Pagine: Mappa Italia, Profilo Comune, Classifiche, Trend, Indicatori, SQL Explor
 
 ## Partecipa
 
-- **Hai una domanda sui dati o un caso concreto da segnalare?** Partecipa alla [Discussione pubblica del brief]({{URL_DISCUSSION}}).
+- **Hai una domanda sui dati o un caso concreto da segnalare?** Partecipa alla [Discussione pubblica del brief](https://github.com/orgs/dataciviclab/discussions/471).
 - **Vuoi contribuire al Lab?** Vedi [come contribuire](https://github.com/dataciviclab/dataciviclab/blob/main/docs/come-contribuire.md).
 
 Questo progetto fa parte di [DataCivicLab](https://github.com/dataciviclab).

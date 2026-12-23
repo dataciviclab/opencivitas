@@ -115,7 +115,7 @@ Non serve saper interrogare dati o programmare. Se lavori in un comune, in un co
 - quali indicatori non rappresentano bene quello che succede sul territorio?
 - quali risorse, ritardi o vincoli non si vedono nei dati?
 
-La discussione pubblica del caso è su GitHub Discussions di DataCivicLab: {{URL_DISCUSSION}}. È lo spazio per segnalare casi concreti, correggere il metodo e proporre nuove domande.
+La discussione pubblica del caso è su GitHub Discussions di DataCivicLab: [partecipa alla discussione](https://github.com/orgs/dataciviclab/discussions/471). È lo spazio per segnalare casi concreti, correggere il metodo e proporre nuove domande.
 
 ---
 

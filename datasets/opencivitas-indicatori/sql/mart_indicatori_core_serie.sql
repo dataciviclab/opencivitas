@@ -13,6 +13,7 @@ WITH base AS (
     valore_num
   FROM clean_input
   WHERE livello_territoriale = 'comune'
+    AND join_enti_ok
     AND tipo_indicatore = 'IND'
     AND valore_num IS NOT NULL
     AND (
@@ -25,6 +26,7 @@ totali AS (
   SELECT anno, COUNT(DISTINCT username) AS n_comuni_totali
   FROM clean_input
   WHERE livello_territoriale = 'comune'
+    AND join_enti_ok
     AND tipo_indicatore = 'IND'
   GROUP BY anno
 )

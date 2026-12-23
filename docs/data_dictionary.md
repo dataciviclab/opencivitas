@@ -134,7 +134,7 @@ Fondo di perequazione delle province, città metropolitane e province montane RS
 
 ## Mart per schede Explorer
 
-Oltre ai mart comunali/enti, ogni dataset principale espone mart aggregati pensati per i blocchi delle schede Explorer (KPI, serie, mappe, ranking). Tutti sono generati dai soli comuni/enti con geografia (`join_enti_ok=true`), tranne dove indicato.
+Oltre ai mart comunali/enti, ogni dataset principale espone mart aggregati pensati per i blocchi delle schede Explorer (KPI, serie, mappe, ranking). Tutti i nuovi mart aggregati sono generati dai soli comuni/enti con geografia (`join_enti_ok=true`); le serie e le sintesi regionali usano lo stesso perimetro, quindi i loro totali coincidono.
 
 | Mart | Granularità | Colonne principali |
 |---|---|---|

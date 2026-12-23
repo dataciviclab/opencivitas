@@ -9,5 +9,6 @@ SELECT
   ROUND(100.0 * COUNT(*) FILTER (WHERE flag_non_valutabile = 1) / COUNT(*), 2) AS quota_non_valutabile
 FROM clean_input
 WHERE livello_territoriale = 'comune'
+  AND join_enti_ok
 GROUP BY anno
 ORDER BY anno

@@ -39,7 +39,7 @@ PORTAL = {
         "RIFIUTI": "2018_Metadati_Ind_FC50RIFIUTI_1/77eb41df-64b2-9d32-7743-0fd339c2026d",
         "SOCNID": "2018_Metadati_Ind_FC50SOCNID_1/92a144fd-3334-ef4e-cbd0-3c52a6ef5eab",
         "TERRVIAB": "2018_Metadati_Ind_FC50TERRVIAB_1/e7f1492e-ffa8-ab89-8d79-4c1e0dce2300",
-        # TOT 2018 non pubblicato sul portale (vedi KNOWN_MISSING)
+        "TOT": "2018_Metadati_Ind_FC50TOT_1/a0deccc1-dd43-9ab2-0500-37c22ef70dc5",
     },
     2019: {
         "AMMIN": "2019_Metadati_Ind_FC60AMMIN_1/776a62dd-f5f1-56b9-d2f6-d9c2ff676e6f",
@@ -80,9 +80,9 @@ PORTAL = {
 }
 
 # Ambiti mancanti nella fonte: (anno, sigla). Non è un errore, il file non è
-# pubblicato dal portale. 2018 TOT metadati: assente su portale e Wayback
-# (verificato 2026-11-05) — si perdono le voci servizi_totali del 2018.
-KNOWN_MISSING = {(2018, "TOT")}
+# pubblicato dal portale. Il metadato 2018 TOT, assente fino a novembre 2026,
+# è stato pubblicato dal portale (file 2018_Metadati_Ind_FC50TOT_1.xlsx).
+KNOWN_MISSING = set()
 
 # Ambiti
 AMBITI = [

@@ -54,7 +54,7 @@ mart_trend (opzionale)
 
 - Drop 10-12%: valori testuali attesi (descrizioni, codici anomalia)
 - Enti riconosciuti: 99,8%
-- Glossario coperto: ~100% (eccezione: `servizi_totali` 2018, metadati non pubblicati dalla fonte)
+- Glossario coperto: ~100% (dal 23/12/2026 anche `servizi_totali` 2018: metadato recuperato dal portale)
 - Match ISTAT: 95-98% (crescente da 2017 a 2023, media ~96,5%)
 - Duplicati: 0 (sulla chiave username+anno+ambito+indicatore)
 - Righe aggregate (regioni/ITALIA) presenti nella fonte: marchiate nel clean con

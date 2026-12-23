@@ -48,7 +48,6 @@ clean:
       - ambito
     not_null:
       - "codice_indicatore"
-      - "descrizione"
 
 mart:
   tables:

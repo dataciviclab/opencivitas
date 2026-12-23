@@ -13,7 +13,7 @@ WITH pivotted AS (
         anno,
         -- Performance: rifiuti
         MAX(CASE WHEN indicatore LIKE 'RACC_DIFFER_PERC%' THEN valore_num END) AS raccolta_differenziata_pct,
-        MAX(CASE WHEN indicatore LIKE 'RIFIUTI_URBANI_P_KG%' THEN valore_num END) AS rifiuti_kg_proab,
+        MAX(CASE WHEN indicatore LIKE 'RIFIUTI_URBANI%P_KG%' THEN valore_num END) AS rifiuti_kg_proab,
         -- Performance: istruzione
         MAX(CASE WHEN indicatore LIKE 'M_REFEZIONE_PERC%' THEN valore_num END) AS mensa_scolastica_pct,
         MAX(CASE WHEN indicatore LIKE 'M_SPAZI_TOT_P%' THEN valore_num END) AS mq_scuole_per_ab,

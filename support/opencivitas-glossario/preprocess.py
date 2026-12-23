@@ -201,13 +201,14 @@ def _extract_sheet(sheet, spec, year: int, ambito_nome: str) -> list[dict[str, s
     for values in iterator:
         record = dict(zip(headers, values))
         codice = _cell(record, columns["codice"])
-        descrizione = _cell(record, columns["descrizione"])
-        if not codice or not descrizione:
+        if not codice:
             continue
+        # La descrizione può essere assente nella fonte (es. 2023): la teniamo
+        # vuota invece di scartare la riga, così codici/tipi restano agganciabili.
         rows.append(
             {
                 "codice_indicatore": codice,
-                "descrizione": descrizione,
+                "descrizione": _cell(record, columns["descrizione"]),
                 "tipo": spec["tipo"],
                 "categoria": _cell(record, columns["categoria"]),
                 "funzione": _cell(record, columns["funzione"]),

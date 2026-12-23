@@ -90,6 +90,12 @@ def test_fsc_explorer_marts_espongono_rotture_2021_2026(rel: str) -> None:
 
 
 @pytest.mark.regression
+def test_mart_comuni_recupera_rifiuti_2018() -> None:
+    sql = _read("datasets/opencivitas-indicatori/sql/mart_comuni.sql")
+    assert "RIFIUTI_URBANI%P_KG%" in sql
+
+
+@pytest.mark.regression
 def test_support_enti_usa_comuni_master_con_codice_istat_nullable() -> None:
     config = yaml.safe_load(_read("support/opencivitas-fsc-enti-rso/dataset.yml"))
     ext = next(s for s in config["support"] if s["name"] == "comuni_master")

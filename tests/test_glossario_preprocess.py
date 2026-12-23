@@ -85,11 +85,13 @@ def test_extract_workbook_2023_e_nan(tmp_path: Path) -> None:
     workbook.save(path)
 
     rows = gprep.extract_workbook(path, 2023, "amministrazione")
-    assert [r["codice_indicatore"] for r in rows] == ["IND1", "DET1", "C1"]
-    assert [r["tipo"] for r in rows] == ["IND", "DET", "COD"]
+    assert [r["codice_indicatore"] for r in rows] == ["IND1", "IND2", "DET1", "C1"]
+    assert [r["tipo"] for r in rows] == ["IND", "IND", "DET", "COD"]
     assert rows[0]["ordine"] == "7"
-    assert rows[1]["categoria"] == ""
-    assert rows[2]["funzione"] == ""
+    assert rows[1]["descrizione"] == ""
+    assert rows[1]["ordine"] == "8"
+    assert rows[2]["categoria"] == ""
+    assert rows[3]["funzione"] == ""
     assert all(str(v).strip().lower() != "nan" for r in rows for v in r.values())
 
 

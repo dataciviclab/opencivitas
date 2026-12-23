@@ -66,7 +66,16 @@ mart_indicatori_core_regioni
   `livello_territoriale`; `mart_comuni` e i mart Explorer usano solo `comune`
 - `mart_comuni` conserva anche i comuni non agganciati all'anagrafica 2025:
   chi legge il mart deve filtrare `join_enti_ok = true` se serve la geografia
-- Niente `codice_istat` comunale: le mappe comunali e i join ISTAT restano fuori perimetro
+- Niente `codice_istat` comunale nelle mappe: vedi `opencivitas_fsc_enti_rso` (lookup `comuni_master`, nullable con flag)
+
+## Limiti serie in `mart_comuni`
+
+Metriche derivate dal pivot di indicatori con discontinuità nella fonte; non usarle in serie storiche senza caveat:
+
+- `nido_mq_per_utente` (`SUPERF_TOT_C`): 2017 mediana 0 e 2018 solo 0/NaN (4.391 valori, tutti zeri); confrontabile solo dal 2019.
+- `bambini0_2_pct` (`IND_POP02_SU_POPTOT_PCT`): valori 2017–2021 ~0,18% con molti zeri, 2022–2023 ~1,85% senza zeri (cambio di scala/definizione nella fonte).
+- `dipendenti_per1000ab` (`DIPENDENTI_X1000AB`, ambito amministrazione): mediana 2,64 nel 2021 → 1,92 nel 2022 e zeri 141 → 1.899 (discontinuità nella fonte).
+- `rifiuti_kg_proab`: nel 2018 il codice fonte è `RIFIUTI_URBANI_2018_P_KG` (recuperato dal pivot); valori coerenti con 2017 e 2019.
 
 ## Placeholder toolkit
 

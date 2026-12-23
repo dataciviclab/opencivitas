@@ -26,7 +26,7 @@ Dizionario indicatori. Un record per indicatore/anno/ambito.
 | Colonna | Tipo | Descrizione |
 |---------|------|-------------|
 | codice_indicatore | VARCHAR | Codice univoco indicatore |
-| descrizione | VARCHAR | Nome dell'indicatore |
+| descrizione | VARCHAR | Nome dell'indicatore (nullable: nella fonte 2023 manca per 38 codici) |
 | tipo | VARCHAR | IND (indicatore) o DET (determinante) |
 | categoria | VARCHAR | Categoria tematica |
 | funzione | VARCHAR | Funzione di valutazione |
@@ -92,7 +92,7 @@ Indicatori di servizio multi-ambito, formato EAV.
 | ambito | VARCHAR | Ambito tematico |
 | indicatore | VARCHAR | Codice indicatore |
 | valore_num | FLOAT | Valore numerico |
-| descrizione_indicatore | VARCHAR | Nome indicatore |
+| descrizione_indicatore | VARCHAR | Nome indicatore (nullable: in 2023 38 codici hanno descrizione vuota nella fonte) |
 | tipo_indicatore | VARCHAR | IND o DET |
 | categoria_indicatore | VARCHAR | Categoria |
 | funzione_indicatore | VARCHAR | Funzione di valutazione |

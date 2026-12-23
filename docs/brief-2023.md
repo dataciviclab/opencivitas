@@ -123,7 +123,7 @@ La discussione pubblica del caso è su GitHub Discussions di DataCivicLab: [part
 
 - Non classifichiamo i comuni per efficienza o qualità complessiva dei servizi.
 - Non attribuiamo cause: il brief è descrittivo.
-- Non costruiamo mappe comunali con codice ISTAT: il codice comunale non è disponibile nei dati analizzati.
+- Non costruiamo mappe comunali in questo brief: il codice ISTAT comunale non era nel perimetro di analisi (nel repository allineato è ora esposto in clean/mart come `codice_istat` nullable, senza copertura completa).
 - Non trattiamo il 2026 come continuazione della serie FSC.
 - Non usiamo statistiche aggregate che mescolano comuni, regioni e Italia: i confronti di questo brief sono sui soli comuni.
 

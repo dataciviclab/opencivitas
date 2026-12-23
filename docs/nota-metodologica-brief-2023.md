@@ -102,7 +102,7 @@ La Nota illustrativa FSC 2026 conferma che l’art. 1, comma 681, L. 199/2025 es
 
 - 2019 assente nel FSC; 2020 assente in determinanti e indicatori; il metadato 2018 `servizi_totali` è stato recuperato dal portale e integrato nel glossario (PR #25).
 - 2021: neutralizzazione rifiuti; 2026: Roma Capitale esclusa dal riparto standard — mostrare separato, non in serie.
-- Manca `codice_istat` comunale in clean/mart: niente mappe comunali o join esterni; `username` non stabile tra anni (91 casi Campania).
+- `codice_istat` comunale: esposto in clean/mart dal lookup `comuni_master` (snapshot 2026) come campo nullable con flag `join_comuni_master_ok`; nel perimetro 2023 copre 6.550/6.553 comuni (fuori CASTEGNERO, LIRIO, NANTO) e resta nullo per i comuni non agganciati all'anagrafica. I join esterni/mappe richiedono di gestire i NULL; `username` non stabile tra anni (91 casi Campania).
 - `PERC_COPERTURA_SOC`: copertura 68–95% tra regioni e valori >100% nel 2017–2019; `M_SPAZI_TOT_P`: ~9% zeri da trattare come dato dichiarato, non necessariamente assenza; `RACC_DIFFER_PERC`: pochi zeri.
 - Il brief è descrittivo: niente giudizi di efficienza, niente causalità, niente classifiche complessive dei servizi. Una correlazione debole non dimostra che le risorse siano irrilevanti.
 

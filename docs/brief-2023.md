@@ -131,4 +131,4 @@ La discussione pubblica del caso è su GitHub Discussions di DataCivicLab: [part
 
 **Fonte:** OpenCivitas / Sogei — FSC 2017–2026, indicatori di servizio 2017–2023, glossario indicatori, anagrafica enti FSC 2025; Nota illustrativa FSC 2025 e 2026; Metadati FSC 2023; “Le Metodologie dei FaS: annualità confrontabili” (01/10/2026). **Perimetro:** 15 Regioni a Statuto Ordinario, 6.553 comuni con FSC e geografia nel 2023. **Anno base:** 2023; serie 2017–2025 con 2019 e 2020 mancanti; 2026 separato.
 
-Metodo, definizioni, spiegazione dei conteggi (6.562 / 6.553 / 6.557 / 6.542), verifiche sui dati e limiti sono in `nota-metodologica-brief-2023.md`. Le query di riproduzione sono in `scripts/brief-2023-probe.py`; gli output in `out/brief-2023/oc_brief_outputs.json`. Nessuna modifica al repository OpenCivitas è stata effettuata.
+Metodo, definizioni, spiegazione dei conteggi (6.562 / 6.553 / 6.557 / 6.542), verifiche sui dati e limiti sono in `nota-metodologica-brief-2023.md`. Le query di riproduzione sono in `scripts/brief-2023-probe.py`; gli output in `out/brief-2023/oc_brief_outputs.json`. Il brief è descrittivo e non modifica i dati pubblicati.

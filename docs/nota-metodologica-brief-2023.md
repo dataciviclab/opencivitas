@@ -96,7 +96,8 @@ La Nota illustrativa FSC 2026 conferma che l’art. 1, comma 681, L. 199/2025 es
 - **`mart_comuni`:** sui comuni agganciati, `raccolta_differenziata_pct` e `mq_scuole_per_ab` coincidono col clean in tutti gli anni [V].
 - **Support enti 2025:** username raw XLSX = clean (6.573 righe); i 6 `regione_istat_cod=0` sono già nel file sorgente, non introdotti dalla pipeline [V].
 - **Determinanti:** `F_DENSITA_MEAN` e `F_IMMOBILI_TOTALI_P` sono vuote nel raw 2017–2019 e valorizzate nel raw 2021–2023: la nullità 2017–2019 è della fonte. `det_immobili` non è nullo in tutti gli anni [V].
-- **Non verificato:** riconciliazione riga-per-riga di tutti i 16,7 milioni di righe indicatori e di tutti gli indicatori; determinanti raw→clean oltre ai controlli di nullità; FPRCM; glossario; pipeline eseguita end-to-end.
+- **Pipeline end-to-end:** eseguita con successo sul branch `fix/portale-retry` (run `51468407347`), con sync GCS e aggiornamento registry (#29) [V].
+- **Non verificato:** riconciliazione riga-per-riga di tutti i 16,7 milioni di righe indicatori e di tutti gli indicatori; determinanti raw→clean oltre ai controlli di nullità; FPRCM; glossario.
 
 ## 6. Limiti principali
 

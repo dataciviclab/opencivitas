@@ -30,8 +30,7 @@ enti AS (
 metadati AS (
   SELECT codice_indicatore, descrizione, tipo, categoria, funzione, anno, ambito
   FROM read_parquet(
-      '{root}/data/mart/opencivitas_glossario/*/*_metadati.parquet',
-      union_by_name=true
+      '{support.opencivitas_glossario.mart.mart_metadati}'
   )
 )
 SELECT

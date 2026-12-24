@@ -19,6 +19,16 @@ support:
   - name: "opencivitas_glossario"
     config: "../../support/opencivitas-glossario/dataset.yml"
     years: [2017, 2018, 2019, 2021, 2022, 2023]
+  # Dipendenze cross-dataset dichiarate: mart_comuni (popolazione FSC) e
+  # mart_comune_anno (FSC + determinanti). Il toolkit le esegue prima.
+  - name: "fsc_rso"
+    type: "dataset"
+    config: "../opencivitas-fsc-rso/dataset.yml"
+    years: [2017, 2018, 2021, 2022, 2023]
+  - name: "determinanti"
+    type: "dataset"
+    config: "../opencivitas-determinanti/dataset.yml"
+    years: [2017, 2018, 2019, 2021, 2022, 2023]
 
 raw:
   output_policy: overwrite

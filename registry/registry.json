@@ -765,7 +765,7 @@
         "opencivitas_determinanti__mart_determinanti_regioni"
       ],
       "last_run": {
-        "at": "2026-12-24T19:52:46.400697+00:00",
+        "at": "2026-12-24T21:01:23.841511+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -979,7 +979,7 @@
       "columns": [
         {
           "name": "codice_ministero_interno",
-          "type": "INTEGER",
+          "type": "BIGINT",
           "role": "metric"
         },
         {
@@ -1056,7 +1056,7 @@
         "opencivitas_fprcm_enti__mart_enti"
       ],
       "last_run": {
-        "at": "2026-12-24T19:43:56.929295+00:00",
+        "at": "2026-12-24T21:59:13.051720+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1143,7 +1143,7 @@
         "opencivitas_fsc_enti_rso__mart_enti"
       ],
       "last_run": {
-        "at": "2026-12-24T19:17:57.974256+00:00",
+        "at": "2026-12-24T21:01:05.772124+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -1487,7 +1487,7 @@
         "opencivitas_glossario__mart_metadati"
       ],
       "last_run": {
-        "at": "2026-12-24T20:30:00.514846+00:00",
+        "at": "2026-12-24T21:27:38.353351+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -1644,9 +1644,9 @@
         "opencivitas_indicatori__mart_comune_anno"
       ],
       "last_run": {
-        "at": "2026-12-24T20:32:27.901801+00:00",
+        "at": "2026-12-24T22:05:23.735874+00:00",
         "year": 2023,
-        "status": "SUCCESS"
+        "status": "DRY_RUN"
       }
     }
   ],

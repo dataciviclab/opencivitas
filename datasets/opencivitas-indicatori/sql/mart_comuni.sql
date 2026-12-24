@@ -82,7 +82,7 @@ with_geo AS (
     FROM pivotted p
     LEFT JOIN read_parquet('{support.opencivitas_fsc_enti_rso.mart}') e
         ON p.username = e.username
-    LEFT JOIN read_parquet('{root}/data/mart/opencivitas_fsc_rso/*/mart_compose_comuni.parquet', union_by_name=true) f
+    LEFT JOIN read_parquet('{support.fsc_rso.mart.mart_compose_comuni}') f
         ON p.username = f.username AND p.anno = f.anno
 )
 SELECT *

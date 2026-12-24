@@ -42,6 +42,7 @@ COMPONENTS = {
 }
 
 
+@pytest.mark.contract
 @pytest.mark.skipif(
     not RAW_ROOT.exists() or not CLEAN_ROOT.exists(),
     reason="output RAW/CLEAN locali assenti (test di fedeltà eseguito solo in locale)",
@@ -59,7 +60,13 @@ def test_fprcm_clean_componenti_fedeli_al_raw() -> None:
             raw_path = str(raw_files[0])
             raw_rows = con.execute(
                 """
-                SELECT trim(upper(column1)) AS componente, count(*) AS n
+                SELECT trim(upper(column1)) AS componente,
+                       count(*) AS n,
+                       SUM(
+                         TRY_CAST(
+                           REPLACE(REPLACE(column2::VARCHAR, '.', ''), ',', '.') AS DOUBLE
+                         )
+                       ) AS somma
                 FROM read_csv_auto(?, header=false, delim=';', all_varchar=true)
                 WHERE trim(upper(column0)) <> 'USERNAME'
                   AND trim(coalesce(column2, '')) <> ''
@@ -67,18 +74,26 @@ def test_fprcm_clean_componenti_fedeli_al_raw() -> None:
                 """,
                 [raw_path],
             ).fetchall()
-            raw_counts = dict(raw_rows)
+            raw_counts = {c: (n, s) for c, n, s in raw_rows}
             columns = list(COMPONENTS.values())
-            select_list = ", ".join(f"count({column})" for column in columns)
-            clean_counts = con.execute(
+            select_list = ", ".join(f"count({column}), SUM({column})" for column in columns)
+            clean_stats = con.execute(
                 f"SELECT {select_list} FROM read_parquet(?)",
                 [clean_files],
             ).fetchone()
-            for (component, column), clean_count in zip(COMPONENTS.items(), clean_counts):
-                raw_count = raw_counts.get(component, 0)
+            for idx, (component, column) in enumerate(COMPONENTS.items()):
+                raw_count, raw_sum = raw_counts.get(component, (0, None))
+                clean_count = clean_stats[idx * 2]
+                clean_sum = clean_stats[idx * 2 + 1]
                 assert raw_count == clean_count, (
                     f"FPRCM {year_dir.name} {component}: raw non vuoti={raw_count}, "
                     f"clean {column} non nulli={clean_count}"
                 )
+                if raw_sum is not None and clean_sum is not None:
+                    tol = max(0.01, abs(clean_sum) * 1e-9)
+                    assert abs(raw_sum - clean_sum) <= tol, (
+                        f"FPRCM {year_dir.name} {component}: somma raw={raw_sum}, "
+                        f"clean={clean_sum}"
+                    )
     finally:
         con.close()

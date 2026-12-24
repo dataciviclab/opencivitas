@@ -69,6 +69,24 @@ def clean_column(raw: str) -> str:
     return EXISTING.get(raw, SPECIAL.get(raw, raw.lower()))
 
 
+STRING_CLEAN = {
+    "username_fonte",
+    "ente_fonte",
+    "tipologia_ente_fonte",
+    "provincia_fonte_des",
+    "provincia_istat_cod_fonte",
+    "regione_fonte_des",
+    "regione_istat_cod_fonte",
+    "comune_istat_cod_fonte",
+    "comune_catasto_cod_fonte",
+    "descr_non_valutabile_out_tot",
+    "descr_non_valutabile_spesa_tot",
+    "serv_no_valut_out_tot",
+    "serv_no_valut_spesa_tot",
+}
+
+
+@pytest.mark.contract
 @pytest.mark.skipif(
     not RAW_ROOT.exists() or not CLEAN_ROOT.exists(),
     reason="output RAW/CLEAN locali assenti (test di fedeltà eseguito solo in locale)",
@@ -89,17 +107,6 @@ def test_determinanti_clean_variabili_fedeli_al_raw() -> None:
                 [raw_path],
             ).description]
             raw_cols = [c for c in raw_cols if c != "USERNAME"]
-            raw_select = ", ".join(
-                f"count(*) FILTER (WHERE trim(coalesce(\"{c}\", '')) <> '') AS \"{c}\""
-                for c in raw_cols
-            )
-            raw_counts = dict(zip(
-                raw_cols,
-                con.execute(
-                    f"SELECT {raw_select} FROM read_csv_auto(?, header=true, delim=';', all_varchar=true)",
-                    [raw_path],
-                ).fetchone(),
-            ))
             mapping = {raw: clean_column(raw) for raw in raw_cols}
             clean_cols_used = list(mapping.values())
             clean_cols_schema = {r[0] for r in con.execute(
@@ -107,19 +114,53 @@ def test_determinanti_clean_variabili_fedeli_al_raw() -> None:
             ).description}
             for raw, col in mapping.items():
                 assert col in clean_cols_schema, f"{year_dir.name}: clean manca {col} (raw {raw})"
-            clean_select = ", ".join(f"count({col})" for col in clean_cols_used)
-            clean_counts = con.execute(
-                f"SELECT {clean_select} FROM read_parquet(?)", [clean_files]
+
+            raw_select = []
+            for raw in raw_cols:
+                col = mapping[raw]
+                cnt = f"count(*) FILTER (WHERE trim(coalesce(\"{raw}\", '')) <> '')"
+                if col in STRING_CLEAN:
+                    raw_select.append(f"{cnt} AS \"{raw}\"")
+                    raw_select.append(f"NULL::DOUBLE AS \"{raw}__sum\"")
+                else:
+                    raw_select.append(f"{cnt} AS \"{raw}\"")
+                    raw_select.append(
+                        f"SUM(TRY_CAST(\"{raw}\" AS DOUBLE)) AS \"{raw}__sum\""
+                    )
+            raw_vals = con.execute(
+                f"SELECT {', '.join(raw_select)} FROM read_csv_auto(?, header=true, delim=';', all_varchar=true)",
+                [raw_path],
             ).fetchone()
-            for raw, col, clean_count in zip(raw_cols, clean_cols_used, clean_counts):
+            raw_counts = {raw: raw_vals[i * 2] for i, raw in enumerate(raw_cols)}
+            raw_sums = {raw: raw_vals[i * 2 + 1] for i, raw in enumerate(raw_cols)}
+
+            clean_select = []
+            for raw in raw_cols:
+                col = mapping[raw]
+                clean_select.append(f"count({col})")
+                clean_select.append("NULL::DOUBLE" if col in STRING_CLEAN else f"SUM({col})")
+            clean_vals = con.execute(
+                f"SELECT {', '.join(clean_select)} FROM read_parquet(?)", [clean_files]
+            ).fetchone()
+            for i, raw in enumerate(raw_cols):
+                col = mapping[raw]
+                clean_count = clean_vals[i * 2]
+                clean_sum = clean_vals[i * 2 + 1]
                 assert raw_counts[raw] == clean_count, (
                     f"DET {year_dir.name} {raw}->{col}: raw non vuoti={raw_counts[raw]}, "
                     f"clean non nulli={clean_count}"
                 )
+                if raw_sums[raw] is not None and clean_sum is not None:
+                    tol = max(0.01, abs(clean_sum) * 1e-9)
+                    assert abs(raw_sums[raw] - clean_sum) <= tol, (
+                        f"DET {year_dir.name} {raw}->{col}: somma raw={raw_sums[raw]}, "
+                        f"clean={clean_sum}"
+                    )
     finally:
         con.close()
 
 
+@pytest.mark.contract
 @pytest.mark.skipif(
     not RAW_ROOT.exists(),
     reason="output RAW locali assenti (test di fedeltà eseguito solo in locale)",

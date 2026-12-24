@@ -19,6 +19,7 @@ RAW_ROOT = REPO_ROOT / "out" / "data" / "raw" / "opencivitas_indicatori"
 CLEAN_ROOT = REPO_ROOT / "out" / "data" / "clean" / "opencivitas_indicatori"
 
 
+@pytest.mark.contract
 @pytest.mark.skipif(
     not RAW_ROOT.exists() or not CLEAN_ROOT.exists(),
     reason="output RAW/CLEAN locali assenti (test di fedeltà eseguito solo in locale)",
@@ -34,10 +35,19 @@ def test_indicatori_clean_conserva_tutte_le_righe_e_stato_valore() -> None:
             if not raw_files or not clean_files:
                 continue
             raw_path = str(raw_files[0])
-            raw_total, raw_blank = con.execute(
+            raw_total, raw_blank, raw_sum = con.execute(
                 """
                 SELECT count(*),
-                       count(*) FILTER (WHERE trim(coalesce(valore, '')) = '')
+                       count(*) FILTER (WHERE trim(coalesce(valore, '')) = ''),
+                       SUM(
+                         CASE
+                           WHEN trim(coalesce(valore, '')) = '' THEN NULL
+                           WHEN contains(valore, ',') THEN TRY_CAST(
+                             REPLACE(REPLACE(valore::VARCHAR, '.', ''), ',', '.') AS DOUBLE
+                           )
+                           ELSE TRY_CAST(valore AS DOUBLE)
+                         END
+                       )
                 FROM read_csv_auto(?, header=true, delim=';', all_varchar=true)
                 WHERE trim(coalesce(username, '')) <> ''
                   AND trim(coalesce(indicatore, '')) <> ''
@@ -53,12 +63,13 @@ def test_indicatori_clean_conserva_tutte_le_righe_e_stato_valore() -> None:
                        count(*) FILTER (WHERE stato_valore IS NULL),
                        count(*) FILTER (
                          WHERE (valore_num IS NOT NULL) <> (stato_valore = 'numerico')
-                       )
+                       ),
+                       SUM(valore_num)
                 FROM read_parquet(?)
                 """,
                 [clean_files],
             ).fetchone()
-            clean_total, n_num, n_vuoto, n_testo, n_null_stato, n_bad = stats
+            clean_total, n_num, n_vuoto, n_testo, n_null_stato, n_bad, clean_sum = stats
             assert clean_total == raw_total, (
                 f"IND {year_dir.name}: raw={raw_total}, clean={clean_total}"
             )
@@ -68,5 +79,10 @@ def test_indicatori_clean_conserva_tutte_le_righe_e_stato_valore() -> None:
                 f"IND {year_dir.name}: raw vuoti={raw_blank}, clean vuoto={n_vuoto}"
             )
             assert n_num + n_testo == raw_total - raw_blank
+            if raw_sum is not None and clean_sum is not None:
+                tol = max(0.01, abs(clean_sum) * 1e-9)
+                assert abs(raw_sum - clean_sum) <= tol, (
+                    f"IND {year_dir.name}: somma raw={raw_sum}, clean={clean_sum}"
+                )
     finally:
         con.close()

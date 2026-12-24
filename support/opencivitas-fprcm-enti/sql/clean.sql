@@ -1,5 +1,5 @@
 SELECT
-  cast_int("CODICE_MINISTERO_INTERNO") AS codice_ministero_interno,
+  cast_bigint("CODICE_MINISTERO_INTERNO") AS codice_ministero_interno,
   normalize_string("USERNAME") AS username,
   normalize_string("ENTE") AS denominazione,
   normalize_string("ENTE_TIPOLOGIA") AS tipologia_ente,

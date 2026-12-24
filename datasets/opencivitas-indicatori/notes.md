@@ -71,6 +71,8 @@ mart_comune_anno
 |---|---|---|
 | `opencivitas_fsc_enti_rso` | Anagrafica enti 2025 | username → denominazione/provincia/regione; include 16 righe aggregate `ZZ999` |
 | `opencivitas_glossario` | Dizionario | 3 fogli per anno: IND + DET + COD; dal 23/12/2026 include anche il metadato 2018 `servizi_totali` |
+| `fsc_rso` (dataset) | Dipendenza cross-dataset | fornisce `mart_compose_comuni` a `mart_comuni` e `mart_comune_anno` (anni overlap 2017, 2018, 2021, 2022, 2023) |
+| `determinanti` (dataset) | Dipendenza cross-dataset | fornisce `mart_determinanti` a `mart_comune_anno` (2017–2019, 2021–2023) |
 
 ## Qualità
 

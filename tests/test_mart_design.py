@@ -189,8 +189,8 @@ def test_mart_comune_anno_pannello_cross_domain_con_flag_fsc() -> None:
     assert "ha_determinanti" in sql
     assert "popolazione_fonte" in sql
     assert "regime_metodo" in sql
-    assert "mart_compose_comuni.parquet" in sql
-    assert "mart_determinanti.parquet" in sql
+    assert "{support.fsc_rso.mart.mart_compose_comuni}" in sql
+    assert "{support.determinanti.mart.mart_determinanti}" in sql
     for col in ("raccolta_differenziata_pct", "mq_scuole_per_ab", "servizi_sociali_pct"):
         assert col in sql
 
@@ -383,6 +383,7 @@ def test_support_enti_fprcm_espone_tutte_le_colonne_e_non_filtra_aggregati() -> 
     ):
         assert col in config["clean"]["required_columns"]
         assert col in sql
+    assert 'cast_bigint("CODICE_MINISTERO_INTERNO")' in sql
     assert "ENTE_TIPOLOGIA\") IN" not in sql
     assert "ZZ999%" in sql
 
@@ -396,6 +397,35 @@ def test_clean_sql_usa_macro_standard_senza_try_cast_o_trim() -> None:
         sql = path.read_text(encoding="utf-8")
         assert "TRY_CAST" not in sql, f"{path}: usa cast_double/cast_int/cast_bigint"
         assert "trim(" not in sql.lower(), f"{path}: usa normalize_string"
+
+
+@pytest.mark.regression
+def test_indicatori_dichiara_dipendenze_cross_dataset_con_placeholder() -> None:
+    config = yaml.safe_load(_read("datasets/opencivitas-indicatori/dataset.yml"))
+    supports = {s["name"]: s for s in config["support"]}
+    assert supports["fsc_rso"]["type"] == "dataset"
+    assert supports["fsc_rso"]["config"] == "../opencivitas-fsc-rso/dataset.yml"
+    assert supports["fsc_rso"]["years"] == [2017, 2018, 2021, 2022, 2023]
+    assert supports["determinanti"]["type"] == "dataset"
+    assert supports["determinanti"]["config"] == "../opencivitas-determinanti/dataset.yml"
+    assert supports["determinanti"]["years"] == [2017, 2018, 2019, 2021, 2022, 2023]
+    for rel in (
+        "datasets/opencivitas-indicatori/sql/clean.sql",
+        "datasets/opencivitas-indicatori/sql/mart_comuni.sql",
+        "datasets/opencivitas-indicatori/sql/mart_comune_anno.sql",
+    ):
+        sql = _read(rel)
+        assert "{root}/data/mart/opencivitas_fsc_rso" not in sql
+        assert "{root}/data/mart/opencivitas_determinanti" not in sql
+    assert "{support.fsc_rso.mart.mart_compose_comuni}" in _read(
+        "datasets/opencivitas-indicatori/sql/mart_comuni.sql"
+    )
+    assert "{support.fsc_rso.mart.mart_compose_comuni}" in _read(
+        "datasets/opencivitas-indicatori/sql/mart_comune_anno.sql"
+    )
+    assert "{support.determinanti.mart.mart_determinanti}" in _read(
+        "datasets/opencivitas-indicatori/sql/mart_comune_anno.sql"
+    )
 
 
 @pytest.mark.regression

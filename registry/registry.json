@@ -1644,9 +1644,9 @@
         "opencivitas_indicatori__mart_comune_anno"
       ],
       "last_run": {
-        "at": "2026-12-24T22:05:23.735874+00:00",
+        "at": "2026-12-24T22:12:57.658823+00:00",
         "year": 2023,
-        "status": "DRY_RUN"
+        "status": "SUCCESS"
       }
     }
   ],

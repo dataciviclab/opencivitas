@@ -765,7 +765,7 @@
         "opencivitas_determinanti__mart_determinanti_regioni"
       ],
       "last_run": {
-        "at": "2026-12-24T21:01:23.841511+00:00",
+        "at": "2026-12-24T22:21:43.685385+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -951,7 +951,7 @@
         "opencivitas_fprcm__mart_fprcm_regioni"
       ],
       "last_run": {
-        "at": "2026-12-24T19:44:20.167830+00:00",
+        "at": "2026-12-24T22:25:13.023048+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1056,7 +1056,7 @@
         "opencivitas_fprcm_enti__mart_enti"
       ],
       "last_run": {
-        "at": "2026-12-24T21:59:13.051720+00:00",
+        "at": "2026-12-24T22:18:11.560808+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1143,7 +1143,7 @@
         "opencivitas_fsc_enti_rso__mart_enti"
       ],
       "last_run": {
-        "at": "2026-12-24T21:01:05.772124+00:00",
+        "at": "2026-12-24T22:18:14.891753+00:00",
         "year": 2025,
         "status": "SUCCESS"
       }
@@ -1411,7 +1411,7 @@
         "opencivitas_fsc_rso__mart_fsc_regioni"
       ],
       "last_run": {
-        "at": "2026-12-24T19:38:07.959472+00:00",
+        "at": "2026-12-24T22:24:39.136884+00:00",
         "year": 2026,
         "status": "SUCCESS"
       }
@@ -1487,7 +1487,7 @@
         "opencivitas_glossario__mart_metadati"
       ],
       "last_run": {
-        "at": "2026-12-24T21:27:38.353351+00:00",
+        "at": "2026-12-24T22:18:54.567214+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }
@@ -1644,7 +1644,7 @@
         "opencivitas_indicatori__mart_comune_anno"
       ],
       "last_run": {
-        "at": "2026-12-24T22:12:57.658823+00:00",
+        "at": "2026-12-24T22:46:42.452554+00:00",
         "year": 2023,
         "status": "SUCCESS"
       }

@@ -17,6 +17,7 @@
 - serve a rendere leggibili i candidate FSC che nascono dal file long variabile-valore
 - copertura 2025 con comuni_master: 6.554/6.557 comuni (`CASTEGNERO`, `LIRIO`, `NANTO` restano fuori: fusioni/varianti non presenti nello snapshot 2026)
 - gli aggregati `ZZ999*` non hanno codice ISTAT: restano con `join_comuni_master_ok = false`
+- `mart_enti` espone `livello_ente` (`comune`, `regione`, `nazionale`, `altro`) derivato da `username`, per filtrare gli aggregati senza stringhe `LIKE` nel consumer
 
 ## Cautele
 

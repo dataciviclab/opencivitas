@@ -7,7 +7,8 @@
 - colonne viste: CODICE_MINISTERO_INTERNO, USERNAME, ENTE, ENTE_TIPOLOGIA,
   REGIONE_DES, PROVINCIA_DES, COMUNE_ISTAT_COD, COMUNE_CATASTO_COD,
   ANNO_INIZIO, ANNO_FINE, PROVINCIA_ISTAT_COD, REGIONE_ISTAT_COD, DENOMINAZIONE_PROV
-- 2 righe rumore `ZZ999TIP001/002` (ENTE_TIPOLOGIA='TIPOLOGIA ENTE') → filtrate nel clean
+- 2 righe aggregato `ZZ999TIP001/002` (ENTE_TIPOLOGIA='TIPOLOGIA ENTE') → **conservate** con `livello_ente='aggregato'`; gli 86 enti reali hanno `livello_ente='ente_area_vasta'`
+- tutte le 13 colonne del foglio sono esposte nel clean/mart (inclusi `codice_ministero_interno`, `anno_inizio`, `anno_fine`, `denominazione_prov`; `comune_istat_cod`/`comune_catasto_cod` sono vuoti per province/CM)
 - enti: 86 reali (73 PROVINCIA, 10 CITTAMETROPOLITANA, 3 PROVINCIAMONTANA)
 
 ## Analitico

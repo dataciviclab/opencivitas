@@ -14,22 +14,34 @@
 - CSV con `;` come delimitatore e `,` come separatore decimale, header variabile
   tra anni (posizionale, come FSC)
 - shape long, una riga per componente di calcolo del fondo
-- 88 enti × 19 componenti = 1672 righe/anno, perfettamente stabili 2022→2026
+- 88 username (86 enti reali + 2 aggregati `ZZ999TIP001/002`) × 19 componenti = 1672 righe/anno, stabili 2022→2026
 - source B: anagrafica `Metadati_Enti_FPRCM_2026.xlsx` (support `opencivitas_fprcm_enti`)
 - chiave di join comune: `USERNAME`
 
 ## Componenti nel clean (pivot)
 
-| Componente | Descrizione |
-|---|---|
-| POPOLAZIONE | residenti |
-| CAPACITA_FISCALI | capacità fiscale (plurale in tutti gli anni) |
-| FABBISOGNI_STANDARD | fabbisogni standard province |
-| CONTRIBUTO_FONDAMENTALI_PROV | contributo fondamentali |
-| TOTALE_CONTR_FONDI_CORR_2021 | totale contributi fondi correnti 2021 |
+Il clean espone **tutte le 19 componenti** presenti nel RAW (2022–2026):
 
-Le altre 14 componenti (famiglia CONCORSO_NETTO_FINPUBBL_*, comma 418/439/754/838,
-RIDUZIONE_69MILIONI, RISORSE_AGGIUNTIVE…) restano nel raw ma non sono pivotate nel clean v0.
+| Componente | Colonna clean |
+|---|---|
+| POPOLAZIONE | `popolazione` |
+| CAPACITA_FISCALI | `capacita_fiscale` |
+| FABBISOGNI_STANDARD | `fabbisogni_standard` |
+| CONTRIBUTO_FONDAMENTALI_PROV | `contributo_fondamentali_prov` |
+| TOTALE_CONTR_FONDI_CORR_2021 | `totale_contributi_fondi_correnti` |
+| COMPENSAZIONE_IPT | `compensazione_ipt` |
+| CONCORSO_COMMA_418 | `concorso_comma_418` |
+| CONCORSO_FINPUBBL_2021 | `concorso_finpubbl_2021` |
+| CONCORSO_NETTO_FINPUBBL_* | `concorso_netto_finpubbl_*` |
+| CONTRIBUTO_COMMA_439 / 754 / 838 | `contributo_comma_439` / `754` / `838` |
+| FONDO_SPER_RIEQUILIBRIO_2018 | `fondo_sper_riequilibrio_2018` |
+| RIDUZIONE_69MILIONI | `riduzione_69milioni` |
+| RISORSE_AGGIUNTIVE | `risorse_aggiuntive` |
+
+Il MART base `mart_compose_province` le espone tutte (più i pro-capite principali,
+incluso `totale_contributi_fondi_correnti_procapite`). Gli aggregati `ZZ999TIP001/002`
+(CITTÀ METROPOLITANE / PROVINCE) restano nel clean con `livello_ente='aggregato'`
+e sono esclusi dai MART (`livello_ente='ente_area_vasta'`).
 
 ## Analitico
 
@@ -45,7 +57,5 @@ RIDUZIONE_69MILIONI, RISORSE_AGGIUNTIVE…) restano nel raw ma non sono pivotate
 ## Cautele
 
 - perimetro solo RSO: non usare "tutte le province italiane"
-- per capire le componenti normative di un campo, il dizionario ufficiale è
-  `Metadati_FPRCM_{year}.xlsx` (22 righe con formula e descrizione) — non ancora
-  incorporato come support
+- il dizionario ufficiale delle componenti è `2026_Metadati_FPRCM_01_2026_IT.xlsx` (22 righe: 19 componenti + 3 gruppi, con formula e descrizione); importato in `docs/fprcm_components_dictionary.md` (copertura 19/19). Le formule sono quelle del metadato 2026: i nomi sono stabili 2022–2026, ma verificare eventuali differenze di formula negli anni precedenti se usate per analisi normative.
 - 2019 gap del FSC non si applica qui: la serie FPRCM parte dal 2022 senza buchi

@@ -19,5 +19,6 @@ SELECT
   END AS contributi_correnti_procapite
 FROM clean_input
 WHERE join_enti_ok
+  AND livello_ente = 'ente_area_vasta'
 GROUP BY anno
 ORDER BY anno

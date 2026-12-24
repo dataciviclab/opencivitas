@@ -26,28 +26,43 @@ preprocess.py {year} raw_input.csv
   
 clean.sql
   → normalizza username, anno, indicatore
-  → converte valore (decimale , → .)
+  → converte valore (decimale , → .) in valore_num; conserva valore_raw e
+    stato_valore (numerico / vuoto / testo) per TUTTE le righe della fonte
   → LEFT JOIN enti su username (denominazione, provincia, regione)
   → LEFT JOIN glossario su (codice_indicatore, anno, ambito)
   
 mart_comuni
-  → pivot comuni × anno, geografia da anagrafica 2025, benchmark e fasce popolazione
+  → pivot comuni × anno, geografia da anagrafica 2025, popolazione FSC con
+    popolazione_fonte, fascia popolazione e n_indicatori_presenti
+  → 15 indicatori, inclusi servizi sociali (PERC_COPERTURA_SOC)
   → include join_enti_ok (false per comuni non presenti nell'anagrafica 2025)
   → codice_istat, codice_catastale, sigla_provincia da lookup comuni_master
     (snapshot 2026, nullable) con join_comuni_master_ok
 
+mart_benchmark_comuni
+  → benchmark nazionale long per anno × comune × indicatore:
+    valore, n_comuni, media/mediana/quartili nazionali, percentile, delta vs media
+  → gli indicatori usano gli stessi nomi colonna di mart_comuni
+
 mart_indicatori
-  → statistiche per anno × ambito × indicatore sui soli comuni
+  → statistiche per anno × ambito × indicatore sui valori numerici dei comuni,
+    con n_comuni_perimetro, copertura_pct, n_valori_vuoti, n_valori_testo, descrizione
   → filtro livello_territoriale = 'comune' (niente regioni/ITALIA/aree)
+  → assorbe la vecchia serie nazionale core_serie
 
-mart_indicatori_core_serie
-  → serie annuale dei tre indicatori core del brief 2023 (raccolta differenziata,
-    spazi scolastici, servizi sociali), solo comuni con join_enti_ok
-  → n_comuni, copertura_pct, media, mediana
+mart_indicatori_regioni
+  → sintesi regionale per anno × regione × ambito × indicatore su tutti gli IND
+    (non più solo i 3 del brief), perimetro join_enti_ok
+  → regione_istat_cod, n_comuni, n_comuni_perimetro, copertura_pct,
+    n_valori_vuoti, n_valori_testo, media, mediana
 
-mart_indicatori_core_regioni
-  → sintesi regionale dei tre indicatori core, stesso perimetro join_enti_ok
-  → n_comuni, copertura_pct, media, mediana
+mart_comune_anno
+  → pannello cross-domain comune × anno (6 anni: 2017–2019, 2021–2023)
+  → FSC da mart_compose_comuni (NULL nel 2019, flag ha_fsc), determinanti da
+    mart_determinanti (flag ha_determinanti), 3 indicatori core del brief
+  → popolazione_fonte, fascia_popolazione, regime_metodo, flag ha_*;
+    per analisi finanza × servizi filtrare ha_fsc = true (5 anni)
+  → pannello descrittivo, nessun giudizio di efficienza
 ```
 
 ## Support dataset
@@ -56,10 +71,12 @@ mart_indicatori_core_regioni
 |---|---|---|
 | `opencivitas_fsc_enti_rso` | Anagrafica enti 2025 | username → denominazione/provincia/regione; include 16 righe aggregate `ZZ999` |
 | `opencivitas_glossario` | Dizionario | 3 fogli per anno: IND + DET + COD; dal 23/12/2026 include anche il metadato 2018 `servizi_totali` |
+| `fsc_rso` (dataset) | Dipendenza cross-dataset | fornisce `mart_compose_comuni` a `mart_comuni` e `mart_comune_anno` (anni overlap 2017, 2018, 2021, 2022, 2023) |
+| `determinanti` (dataset) | Dipendenza cross-dataset | fornisce `mart_determinanti` a `mart_comune_anno` (2017–2019, 2021–2023) |
 
 ## Qualità
 
-- Drop 9-14%: valori testuali/vuoti attesi nella fonte
+- Il clean conserva **tutte** le righe della fonte (valore numerico, vuoto o testo): `valore_num` è nullable, `valore_raw` contiene il valore originale, `stato_valore` è `numerico` / `vuoto` / `testo`. I MART usano i soli numerici e riportano `n_valori_vuoti` e `n_valori_testo`; la copertura è calcolata sui valori numerici.
 - Enti con geografia: 6.511 nel 2017, 6.557 nel 2023 (`join_enti_ok=false` per i comuni non presenti nell'anagrafica 2025)
 - Glossario coperto: ~100% (il metadato 2018 `servizi_totali` è stato recuperato dal portale; `join_metadati_ok=false` 2018 → 0 dopo il rebuild)
 - Duplicati: 0 (sulla chiave username+anno+ambito+indicatore)
@@ -70,6 +87,14 @@ mart_indicatori_core_regioni
 - `codice_istat` comunale: esposto in clean/mart dal lookup `comuni_master` (snapshot 2026) tramite `opencivitas_fsc_enti_rso`; nullable con `join_comuni_master_ok` (6.554/6.557 comuni nel 2025; fuori `CASTEGNERO`, `LIRIO`, `NANTO`). Resta nullo per i comuni non agganciati all'anagrafica 2025; non usarlo come chiave obbligatoria né per join esterni senza gestire i NULL
 
 ## Limiti serie in `mart_comuni`
+
+Unità: salvo diversa indicazione, `*_pct` sono percentuali nella fonte (0–100),
+`mq_scuole_per_ab` mq per abitante 3–14 anni, `nido_mq_per_utente` mq per utente,
+`rifiuti_kg_proab` kg/abitante, `incidenti_per1000ab` e `dipendenti_per1000ab`
+per 1.000 abitanti, `reddito_medio` reddito imponibile medio (€), le altre quote
+di popolazione in %. Alcune metriche hanno valori >100% nella fonte
+(`mensa_scolastica_pct` max 243,6; `trasporti_scuola_pct` max 300) e non vanno
+lette come quote pure senza verifica della definizione.
 
 Metriche derivate dal pivot di indicatori con discontinuità nella fonte; non usarle in serie storiche senza caveat:
 

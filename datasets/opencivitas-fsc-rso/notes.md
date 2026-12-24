@@ -41,11 +41,15 @@
 
 ## Analitico
 
-- sei componenti chiave FSC: POPOLAZIONE, CAPACITA_FISCALE, FONDO_PEREQUATIVO,
-  DOTAZIONE_FINALE_FSC, IMU_TASI_STANDARD, TOTALE_RISORSE_STORICHE
-- `FONDO_PEREQUATIVO` è la metrica di partenza più leggibile
+- il CLEAN e il MART base espongono **tutte le 32 componenti** presenti nel RAW 2017–2026
+  (non più solo le 6 storiche): dizionario ufficiale, formule e copertura in
+  `docs/fsc_components_dictionary.md` (25/32 dai metadati OpenCivitas 2023–2024,
+  7 mancanti documentate)
+- `FONDO_PEREQUATIVO` è la metrica di partenza più leggibile; `FABBISOGNO_STANDARD`
+  è 100% valorizzato sui comuni 2017–2026 (salto 2021 = neutralizzazione rifiuti)
 - source B (enti) vive in `support_datasets/` ed è dataset fisso (2025)
 - il mart arricchito (`mart_compose_comuni`) include metriche procapite
+  (incluso `fabbisogno_standard_procapite`) e i flag di regime 2021/2026
 
 ## Cautele
 

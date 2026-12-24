@@ -69,6 +69,11 @@ mart:
           - "tipo"
           - "anno"
           - "ambito"
+          - "unita"
+          - "definizione"
+          - "direzione"
+          - "descrizione_stato"
+          - "descrizione_anno_fonte"
         not_null:
           - "codice_indicatore"
           - "anno"

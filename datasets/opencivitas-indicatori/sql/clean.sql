@@ -10,9 +10,12 @@ WITH parsed AS (
     cast_int("anno") AS anno,
     normalize_string("ambito") AS ambito,
     normalize_string("indicatore") AS indicatore,
+    normalize_string("valore") AS valore_raw,
     -- Formato valore: 2015-2016 usa punto (27.15), 2017-2022 usa virgola (25,83)
-    -- Gestiamo entrambi: se c'è virgola, usa normalize_italian_number; altrimenti cast_double
+    -- Gestiamo entrambi: se c'è virgola, usa normalize_italian_number; altrimenti cast_double.
+    -- I valori vuoti/testuali restano nel clean con valore_num NULL e stato_valore.
     CASE
+      WHEN normalize_string("valore") IS NULL THEN NULL
       WHEN CONTAINS("valore", ',') THEN normalize_italian_number("valore")
       ELSE cast_double("valore")
     END AS valore_num
@@ -27,8 +30,7 @@ enti AS (
 metadati AS (
   SELECT codice_indicatore, descrizione, tipo, categoria, funzione, anno, ambito
   FROM read_parquet(
-      '{root}/data/mart/opencivitas_glossario/*/*_metadati.parquet',
-      union_by_name=true
+      '{support.opencivitas_glossario.mart.mart_metadati}'
   )
 )
 SELECT
@@ -36,7 +38,13 @@ SELECT
   p.anno,
   p.ambito,
   p.indicatore,
+  p.valore_raw,
   p.valore_num,
+  CASE
+    WHEN p.valore_num IS NOT NULL THEN 'numerico'
+    WHEN p.valore_raw IS NULL THEN 'vuoto'
+    ELSE 'testo'
+  END AS stato_valore,
   m.descrizione AS descrizione_indicatore,
   m.tipo AS tipo_indicatore,
   m.categoria AS categoria_indicatore,
@@ -65,6 +73,5 @@ LEFT JOIN metadati m ON p.indicatore = m.codice_indicatore
                    AND p.ambito = m.ambito
                    AND p.anno = m.anno
 WHERE p.anno IS NOT NULL
-  AND p.valore_num IS NOT NULL
 ORDER BY p.anno, p.ambito, e.regione, e.provincia, e.denominazione, p.indicatore
 

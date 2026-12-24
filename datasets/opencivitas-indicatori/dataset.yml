@@ -19,6 +19,16 @@ support:
   - name: "opencivitas_glossario"
     config: "../../support/opencivitas-glossario/dataset.yml"
     years: [2017, 2018, 2019, 2021, 2022, 2023]
+  # Dipendenze cross-dataset dichiarate: mart_comuni (popolazione FSC) e
+  # mart_comune_anno (FSC + determinanti). Il toolkit le esegue prima.
+  - name: "fsc_rso"
+    type: "dataset"
+    config: "../opencivitas-fsc-rso/dataset.yml"
+    years: [2017, 2018, 2021, 2022, 2023]
+  - name: "determinanti"
+    type: "dataset"
+    config: "../opencivitas-determinanti/dataset.yml"
+    years: [2017, 2018, 2019, 2021, 2022, 2023]
 
 raw:
   output_policy: overwrite
@@ -46,7 +56,9 @@ clean:
     - anno
     - ambito
     - indicatore
+    - valore_raw
     - valore_num
+    - stato_valore
     - descrizione_indicatore
     - tipo_indicatore
     - categoria_indicatore
@@ -72,7 +84,7 @@ clean:
       - "anno"
       - "ambito"
       - "indicatore"
-      - "valore_num"
+      - "stato_valore"
 
 mart:
   tables:
@@ -80,15 +92,18 @@ mart:
       sql: "sql/mart_indicatori.sql"
     - name: "mart_comuni"
       sql: "sql/mart_comuni.sql"
-    - name: "mart_indicatori_core_serie"
-      sql: "sql/mart_indicatori_core_serie.sql"
-    - name: "mart_indicatori_core_regioni"
-      sql: "sql/mart_indicatori_core_regioni.sql"
+    - name: "mart_benchmark_comuni"
+      sql: "sql/mart_benchmark_comuni.sql"
+    - name: "mart_indicatori_regioni"
+      sql: "sql/mart_indicatori_regioni.sql"
+    - name: "mart_comune_anno"
+      sql: "sql/mart_comune_anno.sql"
   required_tables:
     - "mart_indicatori"
     - "mart_comuni"
-    - "mart_indicatori_core_serie"
-    - "mart_indicatori_core_regioni"
+    - "mart_benchmark_comuni"
+    - "mart_indicatori_regioni"
+    - "mart_comune_anno"
   validate:
     table_rules:
       mart_indicatori:
@@ -102,8 +117,13 @@ mart:
           - "ambito"
           - "indicatore"
           - "n_comuni"
+          - "n_comuni_perimetro"
+          - "copertura_pct"
+          - "n_valori_vuoti"
+          - "n_valori_testo"
           - "media"
           - "mediana"
+          - "descrizione"
         not_null:
           - "anno"
           - "ambito"
@@ -121,42 +141,92 @@ mart:
           - "codice_istat"
           - "join_comuni_master_ok"
           - "join_enti_ok"
+          - "popolazione_fonte"
+          - "fascia_popolazione"
+          - "servizi_sociali_pct"
+          - "n_indicatori_presenti"
         not_null:
           - "username"
           - "anno"
-      mart_indicatori_core_serie:
-        min_rows: 3
+      mart_benchmark_comuni:
+        min_rows: 10000
         primary_key:
           - "anno"
+          - "username"
           - "indicatore"
         required_columns:
           - "anno"
+          - "username"
           - "indicatore"
+          - "valore"
           - "n_comuni"
-          - "copertura_pct"
-          - "media"
-          - "mediana"
+          - "media_nazionale"
+          - "mediana_nazionale"
+          - "q25_nazionale"
+          - "q75_nazionale"
+          - "percentile"
+          - "delta_vs_media"
+          - "delta_vs_media_pct"
         not_null:
           - "anno"
+          - "username"
           - "indicatore"
-      mart_indicatori_core_regioni:
+          - "valore"
+      mart_indicatori_regioni:
         min_rows: 45
         primary_key:
           - "anno"
           - "regione"
+          - "ambito"
           - "indicatore"
         required_columns:
           - "anno"
           - "regione"
+          - "regione_istat_cod"
+          - "ambito"
           - "indicatore"
           - "n_comuni"
+          - "n_comuni_perimetro"
           - "copertura_pct"
+          - "n_valori_vuoti"
+          - "n_valori_testo"
           - "media"
           - "mediana"
+          - "descrizione"
         not_null:
           - "anno"
           - "regione"
+          - "ambito"
           - "indicatore"
+      mart_comune_anno:
+        min_rows: 5000
+        primary_key:
+          - "username"
+          - "anno"
+        required_columns:
+          - "anno"
+          - "username"
+          - "comune"
+          - "regione"
+          - "codice_istat"
+          - "ha_fsc"
+          - "ha_determinanti"
+          - "popolazione_fonte"
+          - "popolazione"
+          - "fascia_popolazione"
+          - "regime_metodo"
+          - "fabbisogno_standard"
+          - "fabbisogno_standard_procapite"
+          - "spesa_standard_procapite"
+          - "spesa_storica_procapite"
+          - "livello_servizi"
+          - "quadrante"
+          - "raccolta_differenziata_pct"
+          - "mq_scuole_per_ab"
+          - "servizi_sociali_pct"
+        not_null:
+          - "anno"
+          - "username"
 
 validation:
   fail_on_error: true

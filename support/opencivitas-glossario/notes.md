@@ -15,7 +15,14 @@ preprocess.py {year} raw_input.csv
 
 clean.sql → pass-through (normalizza trim/cast)
 
-mart.sql → pass-through (select * from clean_input)
+mart.sql → pass-through + curatela unita/definizione/direzione per i 15 indicatori
+  esposti in mart_comuni (altri codici: NULL). La fonte XLSX non ha colonne
+  strutturate per questi campi.
+
+Backfill descrizioni 2023: 49 coppie codice+ambito recuperate dall'anno
+precedente con descrizione univoca (`descrizione_stato='recuperata'`,
+`descrizione_anno_fonte`); 3 conflittuali (finestra temporale che cambia) e
+4 senza anni precedenti restano NULL con `descrizione_stato='mancante'`.
 ```
 
 ## Anni

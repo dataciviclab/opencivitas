@@ -118,3 +118,60 @@ def test_determinanti_clean_variabili_fedeli_al_raw() -> None:
                 )
     finally:
         con.close()
+
+
+@pytest.mark.skipif(
+    not RAW_ROOT.exists(),
+    reason="output RAW locali assenti (test di fedeltà eseguito solo in locale)",
+)
+def test_determinanti_dictionary_anni_raw_coerenti() -> None:
+    """Gli anni dichiarati nel dizionario RAW corrispondono ai valori non vuoti."""
+    import re
+
+    doc_years: dict[str, list[int]] = {}
+    dictionary = (REPO_ROOT / "docs" / "determinanti_raw_columns.md").read_text(encoding="utf-8")
+    for line in dictionary.splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        raw = cells[0].strip("`")
+        doc_years[raw] = sorted(int(y) for y in re.findall(r"\b(20\d{2})\b", cells[3]))
+
+    raw_years: dict[str, list[int]] = {raw: [] for raw in doc_years}
+    con = duckdb.connect()
+    try:
+        for year_dir in sorted(RAW_ROOT.iterdir()):
+            if not year_dir.is_dir():
+                continue
+            raw_files = sorted(year_dir.glob("raw_input.csv"))
+            if not raw_files:
+                continue
+            raw_path = str(raw_files[0])
+            cols = [
+                r[0]
+                for r in con.execute(
+                    "SELECT * FROM read_csv_auto(?, header=true, delim=';', all_varchar=true) LIMIT 0",
+                    [raw_path],
+                ).description
+            ]
+            by_upper = {c.upper(): c for c in cols}
+            keys = []
+            select = []
+            for raw in doc_years:
+                col = by_upper.get(raw.upper())
+                if col:
+                    keys.append(raw)
+                    select.append(
+                        f"count(*) FILTER (WHERE trim(coalesce(\"{col}\", '')) <> '')"
+                    )
+            counts = con.execute(
+                f"SELECT {', '.join(select)} FROM read_csv_auto(?, header=true, delim=';', all_varchar=true)",
+                [raw_path],
+            ).fetchone()
+            for raw, n in zip(keys, counts):
+                if n:
+                    raw_years[raw].append(int(year_dir.name))
+    finally:
+        con.close()
+
+    assert doc_years == {raw: sorted(years) for raw, years in raw_years.items()}

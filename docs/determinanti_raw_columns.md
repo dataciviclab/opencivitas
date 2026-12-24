@@ -48,7 +48,7 @@ Colonne assenti in un anno = NULL. Anni di disponibilità verificati sul RAW loc
 | `F_COSTO_LAV_SCOST_POL` | `f_costo_lav_scost_pol` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_COSTO_LAV_SCOST_TERR` | `f_costo_lav_scost_terr` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_COSTO_LAV_SCOST_VIAB` | `f_costo_lav_scost_viab` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
-| `F_DENSITA_MEAN` | `det_densita` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
+| `F_DENSITA_MEAN` | `det_densita` | DOUBLE | 2021, 2022, 2023 |
 | `F_DEPRIVAZIONE_MEAN` | `det_deprivazione` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_DIFFERENZIATA` | `f_differenziata` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_DIFF_PENDOLARI_N_P` | `det_pendolari` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
@@ -61,7 +61,7 @@ Colonne assenti in un anno = NULL. Anni di disponibilità verificati sul RAW loc
 | `F_FASCIA_SON` | `f_fascia_son` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_GESTIONE` | `f_gestione` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_IMMOBILI_TOTALI_ALL_CAT_N_P` | `f_immobili_totali_all_cat_n_p` | DOUBLE | 2017, 2018, 2019 |
-| `F_IMMOBILI_TOTALI_P` | `det_immobili` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
+| `F_IMMOBILI_TOTALI_P` | `det_immobili` | DOUBLE | 2021, 2022, 2023 |
 | `F_INCID_15_64_MEAN` | `det_pop_15_64` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_INCID_65_74_MEAN` | `det_pop_65_74` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `F_INCID_OLTRE_75_MEAN` | `det_ultra_75` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
@@ -135,3 +135,5 @@ Colonne assenti in un anno = NULL. Anni di disponibilità verificati sul RAW loc
 | `SPESA_STORICA_PROAB` | `spesa_storica_procapite` | DOUBLE | 2017, 2018, 2019, 2021, 2022, 2023 |
 | `T21` | `t21` | DOUBLE | 2017, 2018, 2019, 2021 |
 | `TIPOLOGIA_ENTE` | `tipologia_ente_fonte` | VARCHAR | 2022, 2023 |
+
+Nota: `F_DENSITA_MEAN` e `F_IMMOBILI_TOTALI_P` esistono come colonna anche nel 2017–2019, ma i valori sono interamente vuoti; i valori non nulli partono dal 2021.

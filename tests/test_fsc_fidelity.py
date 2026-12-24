@@ -95,3 +95,52 @@ def test_fsc_clean_componenti_fedeli_al_raw() -> None:
                 )
     finally:
         con.close()
+
+
+@pytest.mark.skipif(
+    not RAW_ROOT.exists(),
+    reason="output RAW locali assenti (test di fedeltà eseguito solo in locale)",
+)
+def test_fsc_dictionary_anni_raw_coerenti() -> None:
+    """Gli anni dichiarati in docs/fsc_components_dictionary.md riflettono il RAW."""
+    import re
+
+    doc_years: dict[str, list[int]] = {}
+    dictionary = (REPO_ROOT / "docs" / "fsc_components_dictionary.md").read_text(encoding="utf-8")
+    for line in dictionary.splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        raw = cells[1].strip("`")
+        ycell = cells[7] if len(cells) >= 8 else cells[2]
+        doc_years[raw] = [int(y) for y in re.findall(r"\b(20\d{2})\b", ycell)]
+
+    raw_years: dict[str, list[int]] = {}
+    con = duckdb.connect()
+    try:
+        for year_dir in sorted(RAW_ROOT.iterdir()):
+            if not year_dir.is_dir():
+                continue
+            raw_files = sorted(year_dir.glob("fsc_*.csv"))
+            if not raw_files:
+                continue
+            rows = con.execute(
+                """
+                SELECT DISTINCT trim(upper(column1))
+                FROM read_csv_auto(?, header=false, delim=';', all_varchar=true)
+                WHERE trim(upper(column0)) <> 'USERNAME'
+                  AND trim(coalesce(column2, '')) <> ''
+                """,
+                [str(raw_files[0])],
+            ).fetchall()
+            for (component,) in rows:
+                if component:
+                    raw_years.setdefault(component, []).append(int(year_dir.name))
+    finally:
+        con.close()
+
+    assert set(doc_years) == set(raw_years)
+    for raw, years in raw_years.items():
+        assert doc_years[raw] == sorted(years), (
+            f"FSC {raw}: dizionario {doc_years[raw]} != RAW {sorted(years)}"
+        )

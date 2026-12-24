@@ -10,6 +10,7 @@ Questi test proteggono i filtri e i flag che hanno causato problemi reali:
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -203,6 +204,64 @@ def test_mart_metadati_espone_unita_definizione_direzione() -> None:
         assert col in required
         assert col in sql
     assert "PERC_COPERTURA_SOC" in sql
+
+
+@pytest.mark.regression
+def test_glossario_curatela_completa_per_tutti_gli_indicatori_core() -> None:
+    """Unità, definizione e direzione coprono lo stesso insieme di indicatori."""
+    sql = _read("support/opencivitas-glossario/sql/mart.sql")
+    pattern = re.compile(
+        r"WHEN\s+(codice_indicatore\s+(?:LIKE|=)\s+'[^']+')\s+THEN", re.DOTALL
+    )
+
+    def conditions(alias: str) -> set[str]:
+        head, _, _ = sql.partition(f"END AS {alias}")
+        block = head.rsplit("CASE", 1)[1]
+        return set(pattern.findall(block))
+
+    unita = conditions("unita")
+    definizione = conditions("definizione")
+    direzione = conditions("direzione")
+    assert len(unita) == 15
+    assert direzione == definizione == unita
+    assert "codice_indicatore LIKE 'M_REFEZIONE_PERC%'" in direzione
+    assert "codice_indicatore LIKE 'M_TRASPORTO_UTENTI_PERC%'" in direzione
+
+
+@pytest.mark.regression
+def test_dizionari_fsc_e_determinanti_anni_corretti() -> None:
+    """Regressione review #30: anni RAW verificati sui dati, non dedotti."""
+    fsc_rows = {}
+    for line in _read("docs/fsc_components_dictionary.md").splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        raw = cells[1].strip("`")
+        fsc_rows[raw] = cells[7] if len(cells) >= 8 else cells[2]
+
+    expected_fsc = {
+        "CONTRIBUTO_PICCOLI_COMUNI": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
+        "RISORSE_AGGIUNTIVE": "2020, 2021, 2022, 2023, 2024, 2025, 2026",
+        "RISORSE_SERVIZI_SOCIALI": "2021, 2022, 2023, 2024",
+        "RISORSE_ASILI_NIDO": "2022, 2023, 2024",
+        "RISORSE_TRASPORTO_STUD_DISABILI": "2022, 2023, 2024",
+        "VARIAZIONE_ANNUALE_FSC": "2018, 2020, 2021",
+        "VARIAZIONE_ANNUALE_FSC_PERC": "2018, 2020, 2021",
+    }
+    for raw, years in expected_fsc.items():
+        assert fsc_rows.get(raw) == years, f"{raw}: {fsc_rows.get(raw)!r} != {years!r}"
+
+    det_rows = {}
+    for line in _read("docs/determinanti_raw_columns.md").splitlines():
+        if not line.startswith("| `"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        det_rows[cells[0].strip("`")] = cells[3]
+    for raw in ("F_DENSITA_MEAN", "F_IMMOBILI_TOTALI_P"):
+        assert det_rows[raw] == "2021, 2022, 2023"
+
+    for rel in ("docs/fsc_components_dictionary.md", "docs/fprcm_components_dictionary.md"):
+        assert "_local/dossiers" not in _read(rel)
 
 
 @pytest.mark.regression

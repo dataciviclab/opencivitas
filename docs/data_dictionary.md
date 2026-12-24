@@ -96,7 +96,7 @@ FSC (Fondo di Solidarieta Comunale) multi-anno.
 | percentuale_standard | FLOAT | Percentuale standard |
 | quota_di_alimentazione | FLOAT | Quota di alimentazione |
 | risorse_aggiuntive | FLOAT | Risorse aggiuntive |
-| risorse_servizi_sociali / risorse_asili_nido / risorse_trasporto_stud_disabili | FLOAT | Risorse per obiettivi di servizio (dal 2022) |
+| risorse_servizi_sociali / risorse_asili_nido / risorse_trasporto_stud_disabili | FLOAT | Risorse per obiettivi di servizio (servizi sociali 2021–2024; asili nido e trasporto studenti disabili 2022–2024) |
 | risorse_*_fels | FLOAT | Quote FELS (2025–2026) |
 | contributo_piccoli_comuni, ristoro_imu_tasi, correttivo_449dbis, correttivo_450, totale_riduzioni_rettifiche | FLOAT | Altre componenti FSC |
 | accantonamento_finale, effetto_perequazione, imu_standard, tasi_standard, risorse_storiche_di_riferimento, variazione_annuale_fsc, variazione_annuale_fsc_perc | FLOAT | Componenti presenti solo in alcuni anni (NULL dove assenti) |

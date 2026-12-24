@@ -68,6 +68,10 @@ WITH arricchito AS (
       WHEN codice_indicatore LIKE 'RACC_DIFFER_PERC%' THEN 'alta_migliore'
       WHEN codice_indicatore LIKE 'RIFIUTI_URBANI%P_KG%' THEN 'bassa_migliore'
       WHEN codice_indicatore LIKE 'INCIDENTI_PM%' THEN 'bassa_migliore'
+      -- Copertura servizi scolastici: valori >100% nella fonte (da verificare),
+      -- direzione neutra come PERC_COPERTURA_SOC.
+      WHEN codice_indicatore LIKE 'M_REFEZIONE_PERC%' THEN 'contesto'
+      WHEN codice_indicatore LIKE 'M_TRASPORTO_UTENTI_PERC%' THEN 'contesto'
       WHEN codice_indicatore = 'M_SPAZI_TOT_P' THEN 'contesto'
       WHEN codice_indicatore = 'PERC_COPERTURA_SOC' THEN 'contesto'
       WHEN codice_indicatore = 'SUPERF_TOT_C' THEN 'contesto'

@@ -1,6 +1,6 @@
 # FPRCM — Dizionario ufficiale delle componenti esposte nel CLEAN
 
-Fonte: `_local/dossiers/opencivitas/fonti/2026_Metadati_FPRCM_01_2026_IT.xlsx` (file ufficiale OpenCivitas `2026_Metadati_FPRCM_01_2026_IT.xlsx`, foglio `FPRCM_2026`).
+Fonte: file ufficiale OpenCivitas `2026_Metadati_FPRCM_01_2026_IT.xlsx`, foglio `FPRCM_2026`.
 File ufficiale: 22 righe = 19 componenti + 3 righe di gruppo (`CONTR_FONDI_CORR`, `CONC_FIN_PUBBL`, `RIP_FPRCM`), escluse dalla tabella componenti.
 
 Copertura: **19/19 componenti** presenti nel RAW 2022–2026 hanno descrizione, formula e codice ufficiale.
@@ -35,4 +35,3 @@ Caution: le formule sono quelle del metadato 2026; i nomi delle 19 componenti so
 | `CONTR_FONDI_CORR` | 4 | GRP1 | CONTRIBUTI E FONDI DI PARTE CORRENTE |
 | `CONC_FIN_PUBBL` | 12 | GRP2 | CONCORSO ALLA FINANZA PUBBLICA |
 | `RIP_FPRCM` | 16 | GRP3 | RIPARTO FONDI E CONCORSO ALLA FINANZA PUBBLICA |
-

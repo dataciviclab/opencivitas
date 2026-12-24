@@ -12,6 +12,7 @@ import csv
 import math
 import sys
 import tempfile
+import time
 from pathlib import Path
 from xml.etree.ElementTree import ParseError
 from zipfile import BadZipFile
@@ -241,11 +242,29 @@ def extract_workbook(xlsx_path, year: int, ambito_nome: str) -> list[dict[str, s
         workbook.close()
 
 
+def _download_with_retry(url: str) -> bytes:
+    """Scarica dal portale con retry e backoff (timeout/errori intermittenti)."""
+    attempts = 8
+    for attempt in range(1, attempts + 1):
+        try:
+            return download(url, timeout=90, max_retries=1)
+        except RuntimeError as exc:
+            if attempt == attempts:
+                raise RuntimeError(f"{exc} (dopo {attempts} tentativi)") from exc
+            delay = min(60, 5 * (2 ** (attempt - 1)))  # 5, 10, 20, 40, 60 secondi
+            print(
+                f"  RETRY {attempt}/{attempts - 1} {url}: {exc} — attendo {delay}s",
+                flush=True,
+            )
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def download_and_read_metadata(url, tmp_dir, ambito_nome, year):
     """Scarica un XLSX diretto dal portale e ne estrae i metadati."""
     xlsx_path = Path(tmp_dir) / "meta.xlsx"
     try:
-        data = download(url, timeout=30)
+        data = _download_with_retry(url)
     except RuntimeError as exc:
         raise MetadataError(f"download fallito: {exc}") from exc
     try:
@@ -272,7 +291,6 @@ def main():
     with tempfile.TemporaryDirectory() as tmp_dir:
         all_rows = []
         total_downloaded = 0
-        errors = 0
 
         for sigla, ambito_nome in AMBITI:
             if (year, sigla) in KNOWN_MISSING:
@@ -283,9 +301,12 @@ def main():
             try:
                 rows = download_and_read_metadata(url, tmp_dir, ambito_nome, year)
             except MetadataError as exc:
-                errors += 1
-                print(f"  ERRORE {sigla} ({ambito_nome}): {exc}", file=sys.stderr, flush=True)
-                continue
+                print(
+                    f"  ERRORE {sigla} ({ambito_nome}): {exc}",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                sys.exit(1)
 
             if rows:
                 all_rows.extend(rows)
@@ -298,10 +319,10 @@ def main():
             print("ERRORE: nessun metadato scaricato", file=sys.stderr)
             sys.exit(1)
 
-        if total_downloaded < expected or errors:
+        if total_downloaded < expected:
             print(
                 f"ERRORE: solo {total_downloaded}/{expected} ambiti scaricati, "
-                f"richiesti tutti e {expected} ({errors} errori)",
+                f"richiesti tutti e {expected}",
                 file=sys.stderr,
             )
             sys.exit(1)

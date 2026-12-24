@@ -17,7 +17,7 @@ comuni AS (
     codice_istat,
     codice_catastale,
     cast_int(substr(codice_istat, 1, 3)) AS provincia_cod,
-    upper(trim(regexp_replace(
+    upper(normalize_string(regexp_replace(
       replace(strip_accents(denominazione), '''', ''),
       '[^A-Za-z0-9]+', ' ', 'g'
     ))) AS denominazione_norm,
@@ -34,7 +34,7 @@ match_nome AS (
   FROM enti e
   LEFT JOIN comuni c
     ON e.username NOT LIKE 'ZZ999%'
-   AND upper(trim(regexp_replace(
+   AND upper(normalize_string(regexp_replace(
          replace(strip_accents(e.denominazione), '''', ''),
          '[^A-Za-z0-9]+', ' ', 'g'
        ))) = c.denominazione_norm

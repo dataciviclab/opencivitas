@@ -329,6 +329,17 @@ def test_support_enti_fprcm_espone_tutte_le_colonne_e_non_filtra_aggregati() -> 
 
 
 @pytest.mark.regression
+def test_clean_sql_usa_macro_standard_senza_try_cast_o_trim() -> None:
+    clean_sqls = sorted((REPO_ROOT / "datasets").glob("*/sql/clean.sql"))
+    clean_sqls += sorted((REPO_ROOT / "support").glob("*/sql/clean.sql"))
+    assert len(clean_sqls) == 7
+    for path in clean_sqls:
+        sql = path.read_text(encoding="utf-8")
+        assert "TRY_CAST" not in sql, f"{path}: usa cast_double/cast_int/cast_bigint"
+        assert "trim(" not in sql.lower(), f"{path}: usa normalize_string"
+
+
+@pytest.mark.regression
 def test_determinanti_clean_espone_tutte_le_variabili_raw() -> None:
     config = yaml.safe_load(_read("datasets/opencivitas-determinanti/dataset.yml"))
     clean_sql = _read("datasets/opencivitas-determinanti/sql/clean.sql")

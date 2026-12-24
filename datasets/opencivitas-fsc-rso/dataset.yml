@@ -78,6 +78,34 @@ clean:
     - capacita_fiscale
     - fondo_perequativo
     - dotazione_finale_fsc
+    - dotazione_netta_fsc
+    - fabbisogno_standard
+    - fondo_fsc_standard
+    - fondo_fsc_storico
+    - fondo_storico
+    - percentuale_standard
+    - quota_di_alimentazione
+    - accantonamento_finale
+    - contributo_piccoli_comuni
+    - correttivo_449dbis
+    - correttivo_450
+    - effetto_perequazione
+    - imu_standard
+    - imu_tasi_standard
+    - tasi_standard
+    - ristoro_imu_tasi
+    - totale_riduzioni_rettifiche
+    - risorse_aggiuntive
+    - risorse_asili_nido
+    - risorse_asili_nido_fels
+    - risorse_servizi_sociali
+    - risorse_servizi_sociali_fels
+    - risorse_trasporto_stud_disabili
+    - risorse_trasp_stud_disabili_fels
+    - risorse_storiche_di_riferimento
+    - totale_risorse_storiche
+    - variazione_annuale_fsc
+    - variazione_annuale_fsc_perc
     - join_enti_ok
     - livello_territoriale
   validate:
@@ -114,15 +142,25 @@ mart:
         required_columns:
           - "username"
           - "comune"
+          - "regime_metodo"
+          - "neutralizzazione_rifiuti"
+          - "roma_esclusa"
           - "codice_istat"
           - "join_comuni_master_ok"
           - "popolazione"
           - "capacita_fiscale"
           - "fondo_perequativo"
+          - "fabbisogno_standard"
+          - "fondo_fsc_standard"
+          - "fondo_fsc_storico"
+          - "dotazione_netta_fsc"
+          - "quota_di_alimentazione"
+          - "risorse_aggiuntive"
           - "join_enti_ok"
           - "capacita_fiscale_procapite"
           - "fondo_perequativo_procapite"
           - "dotazione_finale_fsc_procapite"
+          - "fabbisogno_standard_procapite"
         not_null:
           - "username"
           - "popolazione"
@@ -140,8 +178,16 @@ mart:
           - "popolazione"
           - "fsc_totale"
           - "fsc_procapite"
+          - "fsc_procapite_media_comunale"
+          - "fsc_procapite_mediana_comunale"
+          - "capacita_fiscale_totale"
           - "capacita_fiscale_procapite"
+          - "capacita_fiscale_procapite_media_comunale"
+          - "capacita_fiscale_procapite_mediana_comunale"
+          - "fondo_perequativo_totale"
           - "fondo_perequativo_procapite"
+          - "fondo_perequativo_procapite_media_comunale"
+          - "fondo_perequativo_procapite_mediana_comunale"
           - "quota_contribuenti_netti"
         not_null:
           - "anno"
@@ -154,13 +200,21 @@ mart:
         required_columns:
           - "anno"
           - "regione"
+          - "regione_istat_cod"
           - "neutralizzazione_rifiuti"
           - "roma_esclusa"
           - "regime_metodo"
           - "n_comuni"
           - "popolazione"
           - "fsc_procapite"
+          - "fsc_procapite_media_comunale"
+          - "fsc_procapite_mediana_comunale"
           - "capacita_fiscale_procapite"
+          - "capacita_fiscale_procapite_media_comunale"
+          - "capacita_fiscale_procapite_mediana_comunale"
+          - "fondo_perequativo_procapite"
+          - "fondo_perequativo_procapite_media_comunale"
+          - "fondo_perequativo_procapite_mediana_comunale"
           - "quota_contribuenti_netti"
         not_null:
           - "anno"

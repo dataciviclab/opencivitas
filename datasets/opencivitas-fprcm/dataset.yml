@@ -63,11 +63,26 @@ clean:
     - username
     - ente
     - tipologia_ente
+    - livello_ente
     - popolazione
     - capacita_fiscale
     - fabbisogni_standard
     - contributo_fondamentali_prov
     - totale_contributi_fondi_correnti
+    - compensazione_ipt
+    - concorso_comma_418
+    - concorso_finpubbl_2021
+    - concorso_netto_finpubbl_2021
+    - concorso_netto_finpubbl_resid
+    - concorso_netto_finpubbl_riassegn
+    - concorso_netto_finpubbl_standard
+    - concorso_netto_finpubbl_storico
+    - contributo_comma_439
+    - contributo_comma_754
+    - contributo_comma_838
+    - fondo_sper_riequilibrio_2018
+    - riduzione_69milioni
+    - risorse_aggiuntive
     - join_enti_ok
   validate:
     min_rows: 80
@@ -107,9 +122,13 @@ mart:
           - "popolazione"
           - "capacita_fiscale"
           - "fabbisogni_standard"
+          - "compensazione_ipt"
+          - "concorso_netto_finpubbl_2021"
+          - "risorse_aggiuntive"
           - "join_enti_ok"
           - "capacita_fiscale_procapite"
           - "fabbisogni_standard_procapite"
+          - "totale_contributi_fondi_correnti_procapite"
         not_null:
           - "username"
           - "ente"
@@ -135,6 +154,7 @@ mart:
         required_columns:
           - "anno"
           - "regione"
+          - "regione_istat_cod"
           - "n_enti"
           - "popolazione"
           - "capacita_fiscale_procapite"

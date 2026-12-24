@@ -38,17 +38,149 @@ clean:
     encoding: "utf-8"
     header: true
   required_columns:
+    - anno
     - username
     - username_fonte
     - comune
+    - provincia
+    - regione
+    - regione_istat_cod
+    - codice_istat
+    - codice_catastale
+    - sigla_provincia
+    - join_comuni_master_ok
+    - spesa_standard
     - spesa_standard_procapite
+    - spesa_storica
     - spesa_storica_procapite
+    - rapporto_standard_storico
     - livello_servizi
     - livello_spesa
-    - codice_istat
-    - join_comuni_master_ok
-    - join_enti_ok
+    - coord_servizi
+    - coord_spesa
+    - flag_spesa_su_servizi_su
+    - flag_spesa_su_servizi_giu
+    - flag_spesa_giu_servizi_giu
+    - flag_spesa_giu_servizi_su
+    - flag_non_valutabile
+    - costo_lavoro_procapite
+    - dipendenti_x1000ab
+    - diff_servizi_pct
+    - det_popolazione
+    - det_densita
+    - det_ultra_75
+    - det_pop_straniera
+    - det_pop_15_64
+    - det_pop_65_74
+    - det_deprivazione
+    - det_pendolari
+    - det_immobili
+    - det_fattore_contesto
     - livello_territoriale
+    - join_enti_ok
+    - anno_fine
+    - anno_inizio
+    - codice_ministero_interno
+    - comune_catasto_cod_fonte
+    - comune_istat_cod_fonte
+    - d03
+    - descr_non_valutabile_out_tot
+    - descr_non_valutabile_spesa_tot
+    - ente_fonte
+    - f_a00501_p
+    - f_a01001_p
+    - f_abit_disp_mean_c
+    - f_abit_loc_e_altri_util_mean_c
+    - f_addetti_r_i_2016_n_p
+    - f_addetti_r_i_2018_n_p
+    - f_addetti_r_i_2019_n_p
+    - f_alunni_handicap_mean
+    - f_asilo_nido
+    - f_costo_lav_scost_amm
+    - f_costo_lav_scost_ist
+    - f_costo_lav_scost_pol
+    - f_costo_lav_scost_terr
+    - f_costo_lav_scost_viab
+    - f_differenziata
+    - f_diseconomia_scala
+    - f_distanza
+    - f_dummy_armato
+    - f_dummy_m76
+    - f_dummy_m77
+    - f_dummy_strutture
+    - f_fascia_son
+    - f_gestione
+    - f_immobili_totali_all_cat_n_p
+    - f_ind_incidenza_pop_anz
+    - f_infrastrutture
+    - f_intercept_imm_vet
+    - f_intercept_pop_3_14
+    - f_intercept_tonn_rif
+    - f_istat_comune_litoraneo_sn
+    - f_istat_dens_2017_kmq
+    - f_istat_dens_2018_kmq
+    - f_istat_dens_2019_kmq
+    - f_istat_gener_strade_inter_km_p
+    - f_istat_gener_strade_km_mean
+    - f_istat_superf_totale_kmq_p
+    - f_istat_visitatori_musei_p
+    - f_m85_tot_p
+    - f_m89_tot_p
+    - f_m_al_comunali_p
+    - f_m_al_comunali_p_mean
+    - f_m_al_disabili_comu_p
+    - f_m_al_disabili_comu_p_mean
+    - f_m_al_private_p
+    - f_m_incidenti_p
+    - f_m_pasti_tot_p_mean
+    - f_m_prepost_estivi_p
+    - f_m_querele_p
+    - f_m_refezione_p
+    - f_m_scuole_stat_com_n_p
+    - f_m_spazi_tot_p
+    - f_m_trasp_disabili_p_mean
+    - f_m_trasporto_disabili_p
+    - f_m_trasporto_utenti_p
+    - f_mercati_p_mean
+    - f_omi_affitto_mq_2017_euro_scost
+    - f_omi_affitto_mq_2018_euro_scost
+    - f_omi_affitto_mq_2019_euro_scost
+    - f_output_altri_esogeni_p
+    - f_output_st_con_p_luce_c
+    - f_p4_p3_q
+    - f_pop_spline_60000
+    - f_presenze_comune_2017_p
+    - f_presenze_comune_2018_p
+    - f_presenze_comune_2019_p
+    - f_presenze_comune_mean
+    - f_prezzo_informatico_scost
+    - f_prezzo_veic_fin_polizia_scost
+    - f_prezzo_veic_finale_pol_scost
+    - f_quota_cl_40_su_cl_prim
+    - f_quota_cltp_primsec1
+    - f_quota_cltp_su_clto_sec1
+    - f_retribuzioni_2017_euro_scost
+    - f_retribuzioni_2018_euro_scost
+    - f_scuole_p
+    - f_sismico_rischio_alto
+    - f_stalli_p_mean
+    - f_tipraccolta
+    - f_valore_benchmark_ore
+    - f_valore_benchmark_ut
+    - fl_dif_output_mag_0
+    - fl_dif_output_min_0
+    - fl_dif_spesa_mag_0
+    - fl_dif_spesa_min_0
+    - fl_no_confronto_out
+    - fl_no_confronto_spesa
+    - provincia_fonte_des
+    - provincia_istat_cod_fonte
+    - regione_fonte_des
+    - regione_istat_cod_fonte
+    - serv_no_valut_out_tot
+    - serv_no_valut_spesa_tot
+    - t21
+    - tipologia_ente_fonte
   validate:
     min_rows: 5000
     primary_key:
@@ -97,9 +229,17 @@ mart:
         required_columns:
           - "anno"
           - "n_comuni"
+          - "spesa_standard_procapite_media"
           - "spesa_standard_procapite_mediana"
+          - "spesa_storica_procapite_media"
           - "spesa_storica_procapite_mediana"
+          - "livello_servizi_media"
+          - "livello_spesa_media"
           - "quota_non_valutabile"
+          - "quota_spesa_su_servizi_su"
+          - "quota_spesa_su_servizi_giu"
+          - "quota_spesa_giu_servizi_giu"
+          - "quota_spesa_giu_servizi_su"
         not_null:
           - "anno"
       mart_determinanti_regioni:
@@ -110,10 +250,19 @@ mart:
         required_columns:
           - "anno"
           - "regione"
+          - "regione_istat_cod"
           - "n_comuni"
+          - "spesa_standard_procapite_media"
           - "spesa_standard_procapite_mediana"
+          - "spesa_storica_procapite_media"
           - "spesa_storica_procapite_mediana"
+          - "livello_servizi_media"
+          - "livello_spesa_media"
           - "quota_non_valutabile"
+          - "quota_spesa_su_servizi_su"
+          - "quota_spesa_su_servizi_giu"
+          - "quota_spesa_giu_servizi_giu"
+          - "quota_spesa_giu_servizi_su"
         not_null:
           - "anno"
           - "regione"

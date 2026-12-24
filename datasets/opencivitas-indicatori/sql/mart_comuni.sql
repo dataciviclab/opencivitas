@@ -1,11 +1,11 @@
--- mart_comuni.sql — Pivot indicatori per comune × anno + benchmark
+-- mart_comuni.sql — Base comunale indicatori: valori, geografia e popolazione.
 --
--- Input: clean_input (una riga per comune × anno × indicatore)
--- Output: una riga per comune × anno con:
---   - indicatori core pivottati da EAV a wide (14 colonne, 13 conteggiate in copertura)
---   - Geografia da enti-rso
---   - join_enti_ok (False per comuni non presenti nell'anagrafica 2025)
---   - Percentili e fasce per le metriche chiave
+-- Una riga per comune × anno con:
+--   - 15 indicatori pivottati da EAV a wide (14 core + servizi sociali)
+--   - geografia da anagrafica 2025 + codice ISTAT nullable (comuni_master)
+--   - popolazione FSC con provenienza esplicita
+--   - fascia popolazione e conteggio indicatori presenti
+-- I benchmark (media, mediana, percentili, delta) stanno in mart_benchmark_comuni.
 
 WITH pivotted AS (
     SELECT
@@ -18,11 +18,12 @@ WITH pivotted AS (
         MAX(CASE WHEN indicatore LIKE 'M_REFEZIONE_PERC%' THEN valore_num END) AS mensa_scolastica_pct,
         MAX(CASE WHEN indicatore LIKE 'M_SPAZI_TOT_P%' THEN valore_num END) AS mq_scuole_per_ab,
         MAX(CASE WHEN indicatore LIKE 'M_TRASPORTO_UTENTI_PERC%' THEN valore_num END) AS trasporti_scuola_pct,
-        -- Performance: sociale/nido
+        -- Performance: sociale / nido
         MAX(CASE WHEN indicatore LIKE 'SUPERF_TOT_C%' THEN valore_num END) AS nido_mq_per_utente,
+        MAX(CASE WHEN indicatore = 'PERC_COPERTURA_SOC' THEN valore_num END) AS servizi_sociali_pct,
         -- Performance: viabilita
         MAX(CASE WHEN indicatore LIKE 'ISTAT_GENER_STRADE_INTER_KM%' THEN valore_num END) AS strade_interne_km,
-        -- Performance: polizia/locale
+        -- Performance: polizia locale
         MAX(CASE WHEN indicatore LIKE 'INCIDENTI_PM%' THEN valore_num END) AS incidenti_per1000ab,
         -- Performance: amministrazione
         MAX(CASE WHEN indicatore LIKE 'DIPENDENTI_X1000AB%' AND ambito = 'amministrazione' THEN valore_num END) AS dipendenti_per1000ab,
@@ -33,8 +34,7 @@ WITH pivotted AS (
         MAX(CASE WHEN indicatore LIKE 'IND_POP02_SU_POPTOT_PCT%' THEN valore_num END) AS bambini0_2_pct,
         MAX(CASE WHEN indicatore LIKE 'INCIDENZA_POP_3_14_PERC%' THEN valore_num END) AS pop_3_14_pct
     FROM clean_input
-    -- Solo comuni: le righe aggregate (regioni, ITALIA) restano nel clean,
-    -- marcate da livello_territoriale.
+    -- Solo comuni: le righe aggregate (regioni, ITALIA, aree) restano nel clean.
     WHERE tipo_indicatore = 'IND'
       AND valore_num IS NOT NULL
       AND livello_territoriale = 'comune'
@@ -52,57 +52,39 @@ with_geo AS (
         e.sigla_provincia,
         COALESCE(e.join_comuni_master_ok, FALSE) AS join_comuni_master_ok,
         f.popolazione,
-        e.username IS NOT NULL AS join_enti_ok
+        CASE WHEN f.popolazione IS NOT NULL THEN 'fsc' END AS popolazione_fonte,
+        e.username IS NOT NULL AS join_enti_ok,
+        CASE
+            WHEN f.popolazione IS NULL THEN 'N/D'
+            WHEN f.popolazione < 1000 THEN '01_micro <1k'
+            WHEN f.popolazione < 5000 THEN '02_piccolo 1-5k'
+            WHEN f.popolazione < 15000 THEN '03_medio 5-15k'
+            WHEN f.popolazione < 50000 THEN '04_grande 15-50k'
+            ELSE '05_metro 50k+'
+        END AS fascia_popolazione,
+        (
+            (CASE WHEN p.raccolta_differenziata_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.rifiuti_kg_proab IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.mensa_scolastica_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.mq_scuole_per_ab IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.trasporti_scuola_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.nido_mq_per_utente IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.servizi_sociali_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.strade_interne_km IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.incidenti_per1000ab IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.dipendenti_per1000ab IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.reddito_medio IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.pop_straniera_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.ultra75enni_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.bambini0_2_pct IS NOT NULL THEN 1 ELSE 0 END) +
+            (CASE WHEN p.pop_3_14_pct IS NOT NULL THEN 1 ELSE 0 END)
+        ) AS n_indicatori_presenti
     FROM pivotted p
     LEFT JOIN read_parquet('{support.opencivitas_fsc_enti_rso.mart}') e
         ON p.username = e.username
     LEFT JOIN read_parquet('{root}/data/mart/opencivitas_fsc_rso/*/mart_compose_comuni.parquet', union_by_name=true) f
         ON p.username = f.username AND p.anno = f.anno
-),
-with_benchmark AS (
-    SELECT
-        *,
-        -- Percentili (per confronti)
-        ROUND(percent_rank() OVER (PARTITION BY anno ORDER BY raccolta_differenziata_pct), 4) AS pct_raccolta,
-        ROUND(percent_rank() OVER (PARTITION BY anno ORDER BY mensa_scolastica_pct), 4) AS pct_mensa,
-        ROUND(percent_rank() OVER (PARTITION BY anno ORDER BY nido_mq_per_utente), 4) AS pct_nido,
-        ROUND(percent_rank() OVER (PARTITION BY anno ORDER BY incidenti_per1000ab), 4) AS pct_incidenti,
-        -- Media nazionale (per delta)
-        ROUND(AVG(raccolta_differenziata_pct) OVER (PARTITION BY anno), 2) AS media_naz_raccolta,
-        ROUND(AVG(mensa_scolastica_pct) OVER (PARTITION BY anno), 2) AS media_naz_mensa,
-        -- Fascia popolazione (da FSC popolazione)
-        CASE
-            WHEN popolazione IS NULL THEN 'N/D'
-            WHEN popolazione < 1000 THEN '01_micro <1k'
-            WHEN popolazione < 5000 THEN '02_piccolo 1-5k'
-            WHEN popolazione < 15000 THEN '03_medio 5-15k'
-            WHEN popolazione < 50000 THEN '04_grande 15-50k'
-            ELSE '05_metro 50k+'
-        END AS fascia_popolazione,
-        -- Conteggio indicatori presenti
-        (
-            (CASE WHEN raccolta_differenziata_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN mensa_scolastica_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN mq_scuole_per_ab IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN trasporti_scuola_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN nido_mq_per_utente IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN strade_interne_km IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN incidenti_per1000ab IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN dipendenti_per1000ab IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN reddito_medio IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN pop_straniera_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN ultra75enni_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN bambini0_2_pct IS NOT NULL THEN 1 ELSE 0 END) +
-            (CASE WHEN pop_3_14_pct IS NOT NULL THEN 1 ELSE 0 END)
-        ) AS n_indicatori_presenti
-    FROM with_geo
 )
-SELECT
-    *,
-    -- Delta vs media nazionale
-    CASE
-        WHEN media_naz_raccolta > 0
-        THEN ROUND((raccolta_differenziata_pct - media_naz_raccolta) / media_naz_raccolta * 100, 1)
-    END AS delta_raccolta_vs_media_naz
-FROM with_benchmark
+SELECT *
+FROM with_geo
 ORDER BY regione, provincia, comune, anno

@@ -42,7 +42,7 @@ preprocess.py {year} raw_input.csv
   → scarica il RDF TOT dal portale, parse XML <vi:rig>, converte in CSV wide
 
 clean.sql
-  → normalizza colonne (cast double, NULLIF vuoti)
+  → tipizza e normalizza tutte le variabili RAW (143 colonne clean: 26 storiche rinominate + raw in minuscolo + geografia)
   → LEFT JOIN enti su username (denominazione, provincia, regione)
   → calcola rapporto_standard_storico
 
@@ -50,6 +50,11 @@ mart_determinanti.sql
   → aggiunge fascia_popolazione (5 classi)
   → etichetta quadrante (spesa_su/su, spesa_su/giu, etc.)
 ```
+
+> **Estensione 2026-12-24:** `preprocess.py` emette uno schema canonico di 131
+> colonne RAW in tutti gli anni (vuote dove la variabile non esiste nell'anno) e
+> `clean.sql` le espone tutte (il MART resta selettivo sulle metriche di analisi).
+> Nomi, tipi e anni di disponibilità sono in `docs/determinanti_raw_columns.md`.
 
 ## Anni disponibili
 
@@ -69,7 +74,7 @@ mart_determinanti.sql
 > "Righe RDF" = righe `<vi:rig>` nel file: includono 30 righe aggregate
 > (nazionale, regioni, aree), quindi il mart tiene ~30 comuni in meno (6.557
 > nel 2022). "Colonne CSV" = colonne del `raw_input.csv` prodotto da
-> `preprocess.py`, non gli attributi del file: al netto dei campi junk
+> `preprocess.py` prima dell'estensione del 24/12/2026, non gli attributi del file: al netto dei campi junk
 > (`ccc`, `cic`, `cd`, `pic`, `pd`, `ric`, `rd`), delle colonne rinominate su
 > un unico nome (`DIPENDENTI_X1000AB`) e di quelle interamente vuote. Il RDF
 > 2022 corretto ha 103 attributi → 95 colonne CSV (il vecchio 84 → 83).

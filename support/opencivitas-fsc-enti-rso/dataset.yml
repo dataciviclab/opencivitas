@@ -85,6 +85,7 @@ mart:
           - "regione_istat_cod"
           - "codice_istat"
           - "join_comuni_master_ok"
+          - "livello_ente"
         not_null:
           - "username"
           - "denominazione"

@@ -34,13 +34,20 @@ clean:
     sheet_name: "anagrafica_enti_FPRCM2026"
     trim_whitespace: true
   required_columns:
+    - codice_ministero_interno
     - username
     - denominazione
     - tipologia_ente
-    - provincia
     - regione
+    - provincia
+    - comune_istat_cod
+    - comune_catasto_cod
+    - anno_inizio
+    - anno_fine
     - provincia_istat_cod
     - regione_istat_cod
+    - denominazione_prov
+    - livello_ente
   validate:
     min_rows: 80
     primary_key: username
@@ -66,6 +73,11 @@ mart:
           - "tipologia_ente"
           - "provincia"
           - "regione"
+          - "codice_ministero_interno"
+          - "anno_inizio"
+          - "anno_fine"
+          - "denominazione_prov"
+          - "livello_ente"
         not_null:
           - "username"
           - "denominazione"

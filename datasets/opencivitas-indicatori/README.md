@@ -36,7 +36,7 @@ Formato EAV arricchito con geografia, descrizioni e codice ISTAT del comune.
 - **6 anni**: 2017, 2018, 2019, 2021, 2022, 2023 (2020 assente)
 - **7 ambiti** tematici per anno
 - **~280 indicatori** per anno (media)
-- **~19M righe** clean (6 anni)
+- **18,7M righe clean** (6 anni): 16,7M numeriche + ~2,0M con valore vuoto/testo conservate con `stato_valore`
 - **~90% comuni italiani** coperti (RSO)
 
 ## Support dataset
@@ -52,10 +52,11 @@ Formato EAV arricchito con geografia, descrizioni e codice ISTAT del comune.
 1. `preprocess.py {year} raw_input.csv` — scarica i 7 CSV ambito dal portale, li unisce in EAV
 2. `sql/clean.sql` — normalizza valori, join enti + glossario
 3. Mart:
-   - **`mart_indicatori`**: statistiche per anno × ambito × indicatore (soli comuni)
-   - **`mart_comuni`**: pivot comuni × anno con geografia, benchmark e fasce popolazione
-   - **`mart_indicatori_core_serie`**: serie annuale dei tre indicatori core, perimetro `join_enti_ok`
-   - **`mart_indicatori_core_regioni`**: sintesi regionale dei tre indicatori core, stesso perimetro
+   - **`mart_comuni`**: base comuni × anno con geografia, 15 indicatori (incl. servizi sociali), popolazione FSC con provenienza e fascia
+   - **`mart_benchmark_comuni`**: benchmark long per anno × comune × indicatore (media, mediana, quartili, percentile, delta)
+   - **`mart_indicatori`**: statistiche nazionali per anno × ambito × indicatore con perimetro e copertura
+   - **`mart_indicatori_regioni`**: sintesi regionale per anno × regione × ambito × indicatore con codice regione, perimetro e copertura
+   - **`mart_comune_anno`**: pannello cross-domain comune × anno (FSC + determinanti + 3 indicatori core; 2019 con FSC NULL e flag `ha_fsc`)
 
 ## Qualità
 

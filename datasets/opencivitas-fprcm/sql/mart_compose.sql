@@ -1,7 +1,8 @@
--- mart_compose.sql — metriche derivate FPRCM
+-- mart_compose.sql — base ente FPRCM: tutte le componenti + metriche pro-capite.
 --
 -- Il pivot e il join geografico sono già stati fatti nel CLEAN.
--- Qui aggiungiamo solo le metriche procapite derivate.
+-- Gli aggregati ZZ999TIP* restano nel clean con livello_ente='aggregato' ma non
+-- entrano nel mart (solo enti di area vasta).
 
 select
   anno,
@@ -12,6 +13,20 @@ select
   fabbisogni_standard,
   contributo_fondamentali_prov,
   totale_contributi_fondi_correnti,
+  compensazione_ipt,
+  concorso_comma_418,
+  concorso_finpubbl_2021,
+  concorso_netto_finpubbl_2021,
+  concorso_netto_finpubbl_resid,
+  concorso_netto_finpubbl_riassegn,
+  concorso_netto_finpubbl_standard,
+  concorso_netto_finpubbl_storico,
+  contributo_comma_439,
+  contributo_comma_754,
+  contributo_comma_838,
+  fondo_sper_riequilibrio_2018,
+  riduzione_69milioni,
+  risorse_aggiuntive,
   join_enti_ok,
   case
     when popolazione is not null and popolazione <> 0
@@ -27,6 +42,12 @@ select
     when popolazione is not null and popolazione <> 0
       then contributo_fondamentali_prov / popolazione
     else null
-  end as contributo_fondamentali_procapite
+  end as contributo_fondamentali_procapite,
+  case
+    when popolazione is not null and popolazione <> 0
+      then totale_contributi_fondi_correnti / popolazione
+    else null
+  end as totale_contributi_fondi_correnti_procapite
 from clean_input
+where livello_ente = 'ente_area_vasta'
 order by regione, provincia, ente

@@ -6,7 +6,7 @@ Tutti i dataset si uniscono sul campo `username` (codice ente OpenCivitas). Non 
 
 ## Esclusione 2020
 
-L'anno 2020 non e presente nei dati OpenCivitas per indicatori e determinanti. Il FSC parte dal 2017. Gli anni di sovrapposizione (2017, 2018, 2021, 2022) sono i 4 anni in cui e possibile incrociare finanza e servizi.
+L'anno 2020 non e presente nei dati OpenCivitas per indicatori e determinanti. Il FSC parte dal 2017; il 2019 manca nel FSC. Gli anni di sovrapposizione (2017, 2018, 2021, 2022, 2023) sono i 5 anni in cui e possibile incrociare finanza e servizi.
 
 ## Normalizzazione EAV
 

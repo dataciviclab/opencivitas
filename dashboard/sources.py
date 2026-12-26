@@ -9,11 +9,9 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-
 from lab_connectors.duckdb.queries import (
     load_mart_all_years,
     load_mart_table,
-    query_clean,
 )
 from lab_connectors.registry import load_registry
 

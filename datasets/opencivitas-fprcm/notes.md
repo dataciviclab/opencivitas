@@ -10,7 +10,7 @@
   - 2025: `2025_FPRCM_1_2025`
   - 2026: `2026_FPRCM_01_2026_IT.csv`
 - UUID negli URL: se Sogei ricarica un file, l'URL cambia — recuperare il nuovo
-  dall'inventario catalog-watch (`out/so/inventory.parquet` / `registry/catalog.json`)
+  dall'inventario catalog-watch del Source Observatory centrale
 - CSV con `;` come delimitatore e `,` come separatore decimale, header variabile
   tra anni (posizionale, come FSC)
 - shape long, una riga per componente di calcolo del fondo

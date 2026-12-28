@@ -14,8 +14,8 @@ dataset:
 
 # Fonte: portale Liferay OpenCivitas (XLSX diretto, URL con UUID).
 # Il vecchio ZIP su docs.opencivitas.it è dismesso (dominio non più raggiungibile).
-# Se il run va in 404, recuperare il nuovo URL dall'inventario del catalog-watch
-# (registry/catalog.json / out/so/inventory.parquet).
+# Se il run va in 404, recuperare il nuovo URL dall'inventario catalog-watch del
+# Source Observatory centrale.
 raw:
   output_policy: overwrite
   sources:

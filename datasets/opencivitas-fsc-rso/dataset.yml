@@ -27,8 +27,7 @@ support:
 # - 2026+: "{year}_VAR_FSC_1_{year}_IT.csv"
 # - 2019 mai pubblicato dalla fonte (gap confermato su docs e portale)
 # Gli UUID possono cambiare se Sogei ricarica un file: se il run va in 404,
-# recuperare il nuovo URL dall'inventario del catalog-watch (registry/catalog.json
-# / out/so/inventory.parquet).
+# recuperare il nuovo URL dall'inventario catalog-watch del Source Observatory centrale.
 raw:
   output_policy: overwrite
   sources:

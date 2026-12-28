@@ -9,7 +9,7 @@
   - 2022-2025: `{year}_VAR_FSC_1_{year}`
   - 2026+: `{year}_VAR_FSC_1_{year}_IT.csv`
 - UUID negli URL: se Sogei ricarica un file, l'URL cambia — recuperare il nuovo
-  dall'inventario catalog-watch (`out/so/inventory.parquet` / `registry/catalog.json`)
+  dall'inventario catalog-watch del Source Observatory centrale
 - CSV con `;` come delimitatore e `,` come separatore decimale, header presente (filtrato dal clean via `componente IN (...)`)
 - shape long, una riga per componente di calcolo del fondo
 - source B: XLSX `Metadati_Enti_FSC_2025.xlsx` dal portale (support `opencivitas_fsc_enti_rso`)

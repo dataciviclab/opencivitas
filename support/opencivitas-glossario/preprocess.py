@@ -23,7 +23,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 
 # Portale Liferay OpenCivitas: XLSX diretti (URL con UUID). Il vecchio dominio
 # docs.opencivitas.it è dismesso. Se un run va in 404, recuperare il nuovo URL
-# dall'inventario del catalog-watch (registry/catalog.json).
+# dall'inventario catalog-watch del Source Observatory centrale.
 PORTAL_BASE = "https://www.opencivitas.it/portale/documents/20118/0/"
 
 # anno -> {sigla ambito: "nome-file/uuid"}

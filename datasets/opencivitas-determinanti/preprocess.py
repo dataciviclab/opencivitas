@@ -23,7 +23,7 @@ from pathlib import Path
 from lab_connectors.http.download import download
 
 # Portale Liferay OpenCivitas: RDF diretti (URL con UUID). Se un run va in 404,
-# recuperare il nuovo URL dall'inventario del catalog-watch (registry/catalog.json).
+# recuperare il nuovo URL dall'inventario catalog-watch del Source Observatory centrale.
 PORTAL_BASE = "https://www.opencivitas.it/portale/documents/20118/0/"
 
 # anno -> "nome-file/uuid"
